@@ -1,0 +1,130 @@
+name: Build BakaSU Kernel — OPT-ONLY (SUSFS off) · OPPO K9 Pro 5G · mt6893
+
+# 这是「BakaSU 回退版」：只带内核优化，关闭 SUSFS。
+# 原因：BakaSU 在 4.19 树上无法开 SUSFS（inline-hook 自检要求 ksu_handle_vfs_fstat，
+# 而树里的 SUSFS 补丁是给 ReSukiSU 写的）。SUSFS + KPM 交给 build-resukisu.yml。
+# KPM 与 BakaSU 不兼容，本包不含 KPM。
+on:
+  workflow_dispatch:
+    inputs:
+      bakasu_ref:
+        description: "BakaSU 分支或标签"
+        required: false
+        default: "main"
+      kernel_config:
+        description: "defconfig 名称"
+        required: false
+        default: "mt6893_defconfig"
+      use_susfs:
+        description: "尝试启用 SUSFS（默认 false，4.19 上大概率编译失败）"
+        required: false
+        default: "false"
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout kernel tree (resukisu-susfs-kpm)
+        uses: actions/checkout@v4
+        with:
+          ref: resukisu-susfs-kpm
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Swap ReSukiSU -> BakaSU
+        env:
+          BAKASU_REF: ${{ github.event.inputs.bakasu_ref || 'main' }}
+        run: |
+          set -euo pipefail
+          git submodule deinit -f KernelSU || true
+          git config -f .gitmodules --remove-section submodule.KernelSU || true
+          rm -rf .git/modules/KernelSU
+          git rm -rf --cached KernelSU >/dev/null 2>&1 || true
+          rm -rf KernelSU
+          git clone --depth=1 -b "${BAKASU_REF}" https://github.com/Baka-SU/BakaSU.git KernelSU
+          test -d KernelSU/.git || ( cd KernelSU && git init -q && git add -A \
+            && git -c user.email=ci@local -c user.name=ci commit -qm bakasu )
+          echo "BakaSU $(git -C KernelSU rev-parse --short HEAD)"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential curl flex \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi git \
+            libncurses5-dev libssl-dev python3 zip unzip
+
+      - name: Set up Proton Clang
+        run: git clone --depth=1 https://github.com/kdrag0n/proton-clang.git toolchain/proton-clang
+
+      - name: Prepare defconfig (BakaSU Manual Hook + 优化, SUSFS 默认关)
+        run: |
+          set -euo pipefail
+          DEF="${{ github.event.inputs.kernel_config || 'mt6893_defconfig' }}"
+          USE_SUSFS="${{ github.event.inputs.use_susfs || 'false' }}"
+          OUT="arch/arm64/configs/bakasu_${DEF}"
+          cp "arch/arm64/configs/${DEF}" "$OUT"
+          K=scripts/config
+          # KSU：4.19 只能 Manual Hook
+          $K --file "$OUT" -e KSU -e KSU_MANUAL_HOOK -d KSU_TRACEPOINT_HOOK \
+             -e KALLSYMS_ALL -d IKHEADERS
+          if [ "$USE_SUSFS" = "true" ]; then
+            echo "[i] SUSFS = ON (will likely fail on 4.19 BakaSU)"
+            $K --file "$OUT" -e KSU_SUSFS
+          else
+            echo "[i] SUSFS = OFF (opt-only fallback)"
+            $K --file "$OUT" -d KSU_SUSFS
+          fi
+          # 优化
+          $K --file "$OUT" \
+             -e CC_OPTIMIZE_FOR_PERFORMANCE -d CC_OPTIMIZE_FOR_SIZE \
+             -e TCP_CONG_ADVANCED -e TCP_CONG_BBR --set-str DEFAULT_TCP_CONG bbr \
+             -e NET_SCH_FQ -e NET_SCH_FQ_CODEL -e NET_SCH_CAKE -e NET_SCH_HTB -e NET_SCH_PRIO \
+             -e MQ_IOSCHED_KYBER -e IOSCHED_BFQ -e IOSCHED_DEADLINE --set-str DEFAULT_IOSCHED kyber \
+             -e ZRAM -e ZSMALLOC -e CRYPTO_LZ4 -e CRYPTO_LZ4HC -e CRYPTO_ZSTD -e CRYPTO_LZO -e KSM \
+             -e WIREGUARD -e IP_NF_TARGET_TTL -e NETFILTER_XT_TARGET_TPROXY
+          echo "DEFCONFIG_NAME=bakasu_${DEF}" >> "$GITHUB_ENV"
+          echo '--- KSU/SUSFS/优化 关键行 ---'
+          grep -nE 'CONFIG_KSU|SUSFS|CONFIG_KPM|IKHEADERS|KALLSYMS_ALL|CC_OPTIMIZE|TCP_CONG_BBR|DEFAULT_IOSCHED|ZRAM|KSM' "$OUT" | head -50
+
+      - name: Build kernel
+        env:
+          ARCH: arm64
+          SUBARCH: arm64
+        run: |
+          set -euo pipefail
+          export PATH="$GITHUB_WORKSPACE/toolchain/proton-clang/bin:$PATH"
+          make O=out ARCH=arm64 CC=clang HOSTCC=gcc HOSTCXX=g++ \
+            CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+            CLANG_TRIPLE=aarch64-linux-gnu- "$DEFCONFIG_NAME"
+          make O=out ARCH=arm64 SUBARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm \
+            OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip HOSTCC=gcc HOSTCXX=g++ \
+            CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+            CLANG_TRIPLE=aarch64-linux-gnu- CONFIG_NO_ERROR_ON_MISMATCH=y -j"$(nproc)" 2>&1 | tee build.log
+          ls -la out/arch/arm64/boot/Image* || true
+          grep -iE "BakaSU|Manual Hook|KERNEL_VERSION|SUSFS" build.log | tail -10 || true
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bakasu-opt-build-log
+          path: build.log
+          if-no-files-found: warn
+
+      - name: Package AnyKernel3
+        run: |
+          set -euo pipefail
+          git clone --depth=1 -b cupida-denniz https://github.com/DivitMittal/AnyKernel3.git AnyKernel3
+          cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/ 2>/dev/null || cp out/arch/arm64/boot/Image AnyKernel3/
+          cd AnyKernel3 && rm -rf .git
+          ZIP="BakaSU_OPT_OP6893_K9Pro5G_$(date +%Y%m%d%H%M).zip"
+          zip -r9 "$ZIP" . >/dev/null
+          mv "$ZIP" "$GITHUB_WORKSPACE/"
+
+      - name: Upload flashable zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: BakaSU-OPT-OP6893-AnyKernel3
+          path: BakaSU_OPT_OP6893_K9Pro5G_*.zip
