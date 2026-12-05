@@ -1,3 +1,6 @@
+<!-- nav-links -->
+> 📦 相关项目：**本仓库 = OPPO K9 Pro 5G（mt6893）· 4.19 内核** ｜ 另一个：[红米 K50 Ultra（diting）· GKI 5.10 内核 →](https://github.com/gfddty/diting-kernel-5.10)
+
 # OPPO K9 Pro 5G（mt6893）4.19 内核构建项目
 
 为 **OPPO K9 Pro 5G（codename / DTB `oplus6893_20827`，SoC MediaTek mt6893，Android 12 / 内核 4.19）** 构建自定义内核：把内核里的 ReSukiSU 换成 **BakaSU**（或保留 **ReSukiSU+KPM**），集成 **SUSFS**，用 **AnyKernel3** 打成 TWRP/Fastboot 可刷的 zip。构建走 **GitHub Actions**（无需本地 Linux）。
