@@ -1,0 +1,27 @@
+run 51872797662
+=== patch.log ===
+[ok] susfs_def.h
+[ok] fs/susfs.c stubs
+[ok] open.c / stat.c legacy ABI renames
+[ok] read_write.c ksu_handle_sys_read(fd)
+[ok] sucompat.c 4.19 ABI
+[ok] kernel_compat.h current_user_stack_pointer
+[ok] fs/exec.c post-exec sucompat
+ALL 4.19 SUKISU-NOVA PATCHES OK
+10:make[2]: *** [../scripts/kconfig/Makefile:104: sukisu_nova_mt6893_defconfig] Error 1
+11:make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:601: sukisu_nova_mt6893_defconfig] Error 2
+13:make: *** [Makefile:153: sub-make] Error 2
+---
+make[1]: Entering directory '/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/out'
+  HOSTCC  scripts/basic/fixdep
+  GEN     ./Makefile
+  HOSTCC  scripts/kconfig/conf.o
+  YACC    scripts/kconfig/zconf.tab.c
+  LEX     scripts/kconfig/zconf.lex.c
+  HOSTCC  scripts/kconfig/zconf.tab.o
+  HOSTLD  scripts/kconfig/conf
+fs/Kconfig:330: can't open file "fs/nomount/Kconfig"
+make[2]: *** [../scripts/kconfig/Makefile:104: sukisu_nova_mt6893_defconfig] Error 1
+make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:601: sukisu_nova_mt6893_defconfig] Error 2
+make[1]: Leaving directory '/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/out'
+make: *** [Makefile:153: sub-make] Error 2
