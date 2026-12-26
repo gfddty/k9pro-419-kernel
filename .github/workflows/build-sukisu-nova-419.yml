@@ -246,16 +246,17 @@ jobs:
               wr(p, s)
               print('[ok] kconfig.h struct device')
 
-          # 7d. mm/khugepaged.c: tlb_remove_table_sync_one() is only defined for s390/arm
-          p = 'mm/khugepaged.c'
+          # 7d. mm/mmu_gather.c: define tlb_remove_table_sync_one() (asm-generic tlb.h declares it
+          #     when CONFIG_HAVE_RCU_TABLE_FREE, this vendor tree never defines it)
+          p = 'mm/mmu_gather.c'
           s = rd(p)
-          if 'defined(CONFIG_ARM64)' not in s:
-              old = '#if defined(CONFIG_S390) || defined(CONFIG_ARM)'
+          if 'tlb_remove_table_sync_one' not in s:
+              old = 'static void tlb_remove_table_smp_sync(void *arg)\n{\n\t/* Simply deliver the interrupt */\n}\n'
               if old not in s:
-                  sys.exit('PATCH MISS: khugepaged guard')
-              s = s.replace(old, '#if defined(CONFIG_S390) || defined(CONFIG_ARM) || defined(CONFIG_ARM64)', 1)
+                  sys.exit('PATCH MISS: mmu_gather smp_sync')
+              s = s.replace(old, old + '\nvoid tlb_remove_table_sync_one(void)\n{\n\tsmp_call_function(tlb_remove_table_smp_sync, NULL, 1);\n}\n', 1)
               wr(p, s)
-              print('[ok] khugepaged arm64 tlb helper')
+              print('[ok] mmu_gather tlb_remove_table_sync_one')
 
           # 8. fs/exec.c: post-execveat sucompat hook (install su fd) like the 5.10 SUSFS patch
           p = 'fs/exec.c'
