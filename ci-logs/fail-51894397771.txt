@@ -1,0 +1,105 @@
+run 51894397771
+=== patch.log ===
+[ok] susfs_def.h
+[ok] fs/susfs.c stubs
+[ok] open.c / stat.c legacy ABI renames
+[ok] read_write.c ksu_handle_sys_read(fd)
+[ok] sucompat.c 4.19 ABI
+[ok] kernel_compat.h current_user_stack_pointer
+[ok] apusys_dbg.h struct device
+[ok] kconfig.h struct device
+[ok] mmu_gather tlb_remove_table_sync_one
+[ok] zram_drv current_is_swapd()
+[ok] zram_drv include swap.h
+[ok] fs/exec.c post-exec sucompat
+ALL 4.19 SUKISU-NOVA PATCHES OK
+1370:../drivers/block/zram/hybridswap/hybridswap_akcompress.c:75:10: error: implicit declaration of function 'lru_to_page' [-Werror,-Wimplicit-function-declaration]
+1377:../drivers/block/zram/hybridswap/hybridswap_akcompress.c:225:10: error: implicit declaration of function 'lru_to_page' [-Werror,-Wimplicit-function-declaration]
+1380:../drivers/block/zram/hybridswap/hybridswap_akcompress.c:441:22: error: implicit declaration of function 'dev_to_disk' [-Werror,-Wimplicit-function-declaration]
+1393:../drivers/block/zram/hybridswap/hybridswap_akcompress.c:441:22: error: member reference type 'int' is not a pointer
+1401:make[4]: *** [../scripts/Makefile.build:333: drivers/block/zram/hybridswap/hybridswap_akcompress.o] Error 1
+1402:make[3]: *** [../scripts/Makefile.build:637: drivers/block/zram] Error 2
+1403:make[2]: *** [../scripts/Makefile.build:637: drivers/block] Error 2
+1404:make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:1292: drivers] Error 2
+1627:make: *** [Makefile:153: sub-make] Error 2
+---
+  CC      sound/usb/mixer_us16x08.o
+  CC      sound/usb/pcm.o
+  CC      sound/usb/power.o
+  CC      fs/stat.o
+  AR      sound/xen/built-in.a
+  CC      fs/exec.o
+  CC      sound/soc/soc-jack.o
+  CC      sound/usb/proc.o
+  CC      sound/sound_core.o
+  CC      sound/usb/quirks.o
+  CC      sound/last.o
+  CC      fs/pipe.o
+  CC      sound/soc/soc-utils.o
+  CC      sound/soc/soc-pcm.o
+  CC      sound/usb/stream.o
+  CC      sound/usb/validate.o
+  CC      sound/soc/soc-io.o
+  CC      sound/usb/midi.o
+  CC      fs/namei.o
+  CC      sound/soc/soc-devres.o
+  CC      sound/soc/soc-ops.o
+  AR      sound/usb/built-in.a
+  CC      fs/fcntl.o
+  CC      sound/soc/soc-compress.o
+  CC      fs/ioctl.o
+  AR      sound/soc/built-in.a
+  CC      fs/readdir.o
+  AR      sound/built-in.a
+  CC      fs/select.o
+  CC      fs/dcache.o
+  CC      fs/inode.o
+  CC      fs/attr.o
+  CC      fs/bad_inode.o
+  CC      fs/file.o
+  CC      fs/filesystems.o
+  CC      fs/namespace.o
+  CC      fs/seq_file.o
+  CC      fs/xattr.o
+  CC      fs/libfs.o
+  CC      fs/fs-writeback.o
+  CC      fs/pnode.o
+  CC      fs/splice.o
+  CC      fs/sync.o
+  CC      fs/utimes.o
+  CC      fs/d_path.o
+  CC      fs/stack.o
+  CC      fs/fs_struct.o
+  CC      fs/statfs.o
+  CC      fs/fs_pin.o
+  CC      fs/nsfs.o
+  CC      fs/fs_context.o
+  CC      fs/fs_parser.o
+  CC      fs/susfs.o
+  CC      fs/buffer.o
+  CC      fs/block_dev.o
+  CC      fs/direct-io.o
+  CC      fs/mpage.o
+  CC      fs/proc_namespace.o
+  CC      fs/eventpoll.o
+  CC      fs/anon_inodes.o
+  CC      fs/signalfd.o
+  CC      fs/timerfd.o
+  CC      fs/eventfd.o
+  CC      fs/userfaultfd.o
+  CC      fs/aio.o
+  CC      fs/locks.o
+  CC      fs/compat.o
+  CC      fs/compat_ioctl.o
+  CC      fs/binfmt_script.o
+  CC      fs/binfmt_elf.o
+  CC      fs/compat_binfmt_elf.o
+  CC      fs/mbcache.o
+  CC      fs/posix_acl.o
+  CC      fs/coredump.o
+  CC      fs/drop_caches.o
+  CC      fs/iomap.o
+  CC      fs/dcookies.o
+  AR      fs/built-in.a
+make[1]: Leaving directory '/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/out'
+make: *** [Makefile:153: sub-make] Error 2
