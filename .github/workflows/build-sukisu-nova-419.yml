@@ -236,6 +236,15 @@ jobs:
               wr(p, s)
               print('[ok] apusys_dbg.h struct device')
 
+          # 7c. include/linux/kconfig.h is force-included in every compile: add a global
+          #     forward declaration for struct device (vendor headers omit it)
+          p = 'include/linux/kconfig.h'
+          s = rd(p)
+          if 'struct device;' not in s:
+              s += '\nstruct device;\n'
+              wr(p, s)
+              print('[ok] kconfig.h struct device')
+
           # 8. fs/exec.c: post-execveat sucompat hook (install su fd) like the 5.10 SUSFS patch
           p = 'fs/exec.c'
           s = rd(p)
