@@ -1,0 +1,384 @@
+name: Build SukiSU-Nova Kernel (OPPO K9 Pro 5G · mt6893 · 4.19)
+
+# SukiSU-Nova builtin 分支（shirkneko/SukiSU，SUSFS inline hook）+ KPM + 4.19 低风险优化
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_config:
+        description: "defconfig 名称"
+        required: false
+        default: "mt6893_defconfig"
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout kernel tree (resukisu-susfs-kpm)
+        uses: actions/checkout@v4
+        with:
+          repository: gfddty/android_kernel_oplus_mt6893
+          ref: resukisu-susfs-kpm
+          submodules: false
+          fetch-depth: 1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential curl flex \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi git \
+            libncurses5-dev libssl-dev python3 zip unzip
+
+      - name: Set up Proton Clang
+        run: git clone --depth=1 https://github.com/kdrag0n/proton-clang.git toolchain/proton-clang
+
+      - name: Clone SukiSU-Nova builtin
+        run: |
+          set -euo pipefail
+          rm -rf KernelSU
+          for i in 1 2 3; do
+            GIT_SSL_NO_VERIFY=1 git clone --depth 1 --single-branch --no-tags \
+              -b builtin https://git.nya.shirkneko.top:20003/shirkneko/SukiSU.git KernelSU && break
+            rm -rf KernelSU
+            sleep 10
+          done
+          test -d KernelSU/kernel
+          if [ ! -e KernelSU/kernel/include/uapi ]; then
+            ln -sfn ../../uapi KernelSU/kernel/include/uapi
+          fi
+          rm -rf drivers/kernelsu
+          ln -sfn ../KernelSU/kernel drivers/kernelsu
+          ls -ld drivers/kernelsu
+          ls KernelSU/kernel | head -30
+
+      - name: Apply SukiSU-Nova 4.19 patches
+        run: |
+          set -euo pipefail
+          python3 - <<'PYEOF'
+          import pathlib, re, sys
+
+          def rd(p):
+              return pathlib.Path(p).read_text(encoding='utf-8', errors='surrogateescape')
+
+          def wr(p, s):
+              pathlib.Path(p).write_text(s, encoding='utf-8', errors='surrogateescape')
+
+          def must_sub(s, pattern, repl, label):
+              n = len(re.findall(pattern, s))
+              if n < 1:
+                  sys.exit('PATCH MISS: ' + label)
+              return re.sub(pattern, repl, s)
+
+          # 1. drivers/Makefile: obj-$(CONFIG_KSU) += kernelsu/
+          p = 'drivers/Makefile'
+          s = rd(p)
+          if 'CONFIG_KSU' not in s:
+              s = s.rstrip('\n') + '\nobj-$(CONFIG_KSU) += kernelsu/\n'
+              wr(p, s)
+              print('[ok] drivers/Makefile')
+
+          # 2. include/linux/susfs_def.h: 4.19 TIF bits + helpers + missing CMD macro
+          p = 'include/linux/susfs_def.h'
+          s = rd(p)
+          if 'TIF_PROC_NO_SU' not in s:
+              anchor = '#endif // #ifndef KSU_SUSFS_DEF_H'
+              if anchor not in s:
+                  sys.exit('PATCH MISS: susfs_def anchor')
+              add = '''/* SukiSU-Nova builtin 4.19 inline-hook compat */
+          #ifndef TIF_PROC_NO_SU
+          #define TIF_PROC_NO_SU 34
+          #endif
+          #ifndef TIF_PROC_UMOUNTED_FOR_ZYGOTE_NEXT
+          #define TIF_PROC_UMOUNTED_FOR_ZYGOTE_NEXT 35
+          #endif
+
+          static inline bool susfs_is_current_proc_no_su(void) { return test_ti_thread_flag(&current->thread_info, TIF_PROC_NO_SU); }
+          static inline void susfs_set_current_proc_no_su(void) { set_ti_thread_flag(&current->thread_info, TIF_PROC_NO_SU); }
+          static inline bool susfs_is_current_proc_umounted_for_zygote_next(void) { return test_ti_thread_flag(&current->thread_info, TIF_PROC_UMOUNTED_FOR_ZYGOTE_NEXT); }
+          static inline void susfs_set_current_proc_umounted_for_zygote_next(void) { set_ti_thread_flag(&current->thread_info, TIF_PROC_UMOUNTED_FOR_ZYGOTE_NEXT); }
+
+          #ifndef CMD_SUSFS_SET_SUS_PATH_UID_FILTER
+          #define CMD_SUSFS_SET_SUS_PATH_UID_FILTER 0x55554
+          #endif
+
+          '''
+              s = s.replace(anchor, add + anchor, 1)
+              wr(p, s)
+              print('[ok] susfs_def.h')
+
+          # 3. fs/susfs.c: stubs for new builtin SELinux hooks
+          p = 'fs/susfs.c'
+          s = rd(p)
+          if 'susfs_add_sus_type' not in s:
+              s += '''
+          /* SukiSU-Nova builtin 4.19 compat stubs */
+          int susfs_add_sus_type(const char *secctx, u32 type_value)
+          {
+          	(void)secctx; (void)type_value;
+          	return 0;
+          }
+          int susfs_add_sus_avd_allowed_by_type(u32 s_type, u32 t_type, u32 c_type, u32 orig_avd_allowed)
+          {
+          	(void)s_type; (void)t_type; (void)c_type; (void)orig_avd_allowed;
+          	return 0;
+          }
+          #ifdef CONFIG_KSU_SUSFS_SUS_PATH
+          void susfs_set_sus_path_uid_filter(void __user **user_info) { (void)user_info; }
+          void susfs_parse_sus_path_app_strings(void) { }
+          #endif
+          '''
+              wr(p, s)
+              print('[ok] fs/susfs.c stubs')
+
+          # 4. 4.19 uses the legacy `const char __user *` filename ABI in these two hooks
+          s = rd('fs/open.c')
+          s = must_sub(s, r'\bksu_handle_faccessat\b', 'ksu_handle_faccessat_legacy', 'open.c faccessat')
+          wr('fs/open.c', s)
+          s = rd('fs/stat.c')
+          s = must_sub(s, r'\bksu_handle_stat\b', 'ksu_handle_stat_legacy', 'stat.c stat')
+          wr('fs/stat.c', s)
+          print('[ok] open.c / stat.c legacy ABI renames')
+
+          # 5. fs/read_write.c: builtin ksu_handle_sys_read now takes only the fd
+          s = rd('fs/read_write.c')
+          i = s.index('extern __attribute__((cold)) int ksu_handle_sys_read(')
+          j = s.index(');', i) + 2
+          s = s[:i] + 'extern __attribute__((cold)) void ksu_handle_sys_read(unsigned int fd);' + s[j:]
+          if 'ksu_handle_sys_read(fd, &buf, &count);' not in s:
+              sys.exit('PATCH MISS: read_write call')
+          s = s.replace('ksu_handle_sys_read(fd, &buf, &count);', 'ksu_handle_sys_read(fd);', 1)
+          wr('fs/read_write.c', s)
+          print('[ok] read_write.c ksu_handle_sys_read(fd)')
+
+          # 6. feature/sucompat.c: add the 4.19 legacy-ABI entry points
+          p = 'feature/sucompat.c'
+          s = rd(p)
+          if 'ksu_handle_faccessat_legacy' not in s:
+              anchor = '#endif /* LINUX_VERSION_CODE >= KERNEL_VERSION(3, 14, 0) */'
+              if anchor not in s:
+                  sys.exit('PATCH MISS: sucompat anchor')
+              add = '''
+          #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 19, 0) && LINUX_VERSION_CODE < KERNEL_VERSION(4, 20, 0)
+          /* 4.19 ABI: fs/open.c do_faccessat() and fs/stat.c vfs_statx() still pass the
+           * raw const char __user * filename by reference. */
+          static bool ksu_419_is_su_user(const char __user *filename_user)
+          {
+          	char buf[sizeof(SU_PATH)] = { 0 };
+
+          	if (unlikely(!filename_user || IS_ERR(filename_user)))
+          		return false;
+
+          	if (strncpy_from_user(buf, filename_user, sizeof(SU_PATH) - 1) < 0)
+          		return false;
+
+          	return !strcmp(buf, SU_PATH);
+          }
+
+          static void ksu_419_filename_to_sh(const char __user **filename_user, const char *syscall_name)
+          {
+          	if (likely(!ksu_su_compat_active()))
+          		return;
+
+          	if (likely(!__ksu_is_allow_uid_for_current(current_uid().val)))
+          		return;
+
+          	if (!ksu_419_is_su_user(*filename_user))
+          		return;
+
+          	pr_info("su_compat: %s su->sh!\\n", syscall_name);
+          	*filename_user = sh_user_path();
+          }
+
+          int ksu_handle_faccessat_legacy(int *dfd, const char __user **filename_user, int *mode, int *__unused_flags)
+          {
+          	ksu_419_filename_to_sh(filename_user, "sys_faccessat");
+          	return 0;
+          }
+
+          int ksu_handle_stat_legacy(int *dfd, const char __user **filename_user, int *flags)
+          {
+          	ksu_419_filename_to_sh(filename_user, "sys_newfstatat");
+          	return 0;
+          }
+          #endif /* 4.19 legacy filename ABI */
+          '''
+              s = s.replace(anchor, anchor + '\n' + add, 1)
+              wr(p, s)
+              print('[ok] sucompat.c 4.19 ABI')
+
+          # 7. kernel_compat.h: current_user_stack_pointer() helper for 4.19 arm64
+          p = 'kernel_compat.h'
+          s = rd(p)
+          if 'current_user_stack_pointer' not in s:
+              s += '''
+          /* 4.19 arm64: current_user_stack_pointer() helper */
+          #if defined(CONFIG_ARM64) && LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0)
+          #include <asm/processor.h>
+          #ifndef current_user_stack_pointer
+          #define current_user_stack_pointer() ((unsigned long)task_pt_regs(current)->sp)
+          #endif
+          #endif
+          '''
+              wr(p, s)
+              print('[ok] kernel_compat.h current_user_stack_pointer')
+
+          # 8. fs/exec.c: post-execveat sucompat hook (install su fd) like the 5.10 SUSFS patch
+          p = 'fs/exec.c'
+          s = rd(p)
+          if 'ksu_handle_post_execveat_sucompat' not in s:
+              s = must_sub(s,
+                  r'(extern int ksu_handle_execveat\(int \*fd, struct filename \*\*filename_ptr, void \*argv,\s*\n\s*void \*envp, int \*flags\);\n)',
+                  r'\1' + 'extern int ksu_handle_post_execveat_sucompat(int *fd, struct filename **filename_ptr, void *argv_user,\n\t\t\tvoid *envp_user, int *flags, int *retval);\n',
+                  'exec.c post_execveat decl')
+              old = '\tint retval;\n\n\tif (IS_ERR(filename))\n\t\treturn PTR_ERR(filename);\n#ifdef CONFIG_KSU_SUSFS\n\tksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);\n#endif\n'
+              new = '\tint retval;\n#ifdef CONFIG_KSU_SUSFS\n\tbool ksu_su_session = false;\n#endif\n\n\tif (IS_ERR(filename))\n\t\treturn PTR_ERR(filename);\n#ifdef CONFIG_KSU_SUSFS\n\tksu_su_session = (ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags) == 0);\n#endif\n'
+              if old not in s:
+                  sys.exit('PATCH MISS: exec.c entry block')
+              s = s.replace(old, new, 1)
+              old2 = '\tretval = exec_binprm(bprm);\n\tif (retval < 0)\n\t\tgoto out;\n\n\t/* execve succeeded */'
+              new2 = '\tretval = exec_binprm(bprm);\n\tif (retval < 0)\n\t\tgoto out;\n\n#ifdef CONFIG_KSU_SUSFS\n\tif (unlikely(ksu_su_session))\n\t\tksu_handle_post_execveat_sucompat(&fd, &filename, &argv, &envp, &flags, &retval);\n#endif\n\n\t/* execve succeeded */'
+              if old2 not in s:
+                  sys.exit('PATCH MISS: exec.c exec_binprm block')
+              s = s.replace(old2, new2, 1)
+              wr(p, s)
+              print('[ok] fs/exec.c post-exec sucompat')
+
+          print('ALL 4.19 SUKISU-NOVA PATCHES OK')
+          PYEOF
+
+      - name: Align SukiSU-Nova version (v3.0.1 / 35203)
+        run: |
+          set -euo pipefail
+          V=KernelSU/kernel/kbuild-config/version.mk
+          sed -i 's/$(call git_branch)/LingLuo/' "$V"
+          sed -i '/fetch --unshallow/d' "$V"
+          sed -i 's/^RELEASE_COMMITS  := .*/RELEASE_COMMITS  := 4207/' "$V"
+          sed -i 's/^KSU_RELEASE_VER  := .*/KSU_RELEASE_VER  := v3.0.1/' "$V"
+          grep -nE 'RELEASE_COMMITS|KSU_RELEASE_VER|git_branch' "$V" | head -20
+          git -C KernelSU update-index --skip-worktree kernel/kbuild-config/version.mk 2>/dev/null || true
+
+      - name: Prepare defconfig (SukiSU-Nova + SUSFS inline hook + KPM + 优化)
+        run: |
+          set -euo pipefail
+          DEF="${{ github.event.inputs.kernel_config || 'mt6893_defconfig' }}"
+          OUT="arch/arm64/configs/sukisu_nova_${DEF}"
+          cp "arch/arm64/configs/${DEF}" "$OUT"
+          python3 - "$OUT" <<'PYEOF'
+          import re, sys
+          p = sys.argv[1]
+          lines = open(p, encoding='utf-8', errors='surrogateescape').read().splitlines()
+          out = []
+          for ln in lines:
+              if ln.startswith('# ReSukiSU'):
+                  continue
+              if re.match(r'^(CONFIG_KSU|CONFIG_KPM|# CONFIG_KSU)', ln):
+                  continue
+              out.append(ln)
+          open(p, 'w', encoding='utf-8', errors='surrogateescape').write('\n'.join(out) + '\n')
+          PYEOF
+          K=scripts/config
+          # SukiSU-Nova builtin: SUSFS inline hook + KPM
+          $K --file "$OUT" -e KSU -e KPM -e KSU_SUSFS -e KSU_SUSFS_INLINE_HOOK \
+             -e KSU_SUSFS_SUS_PATH -e KSU_SUSFS_SUS_MOUNT -e KSU_SUSFS_SUS_KSTAT \
+             -e KSU_SUSFS_SPOOF_UNAME -e KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS \
+             -e KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG -e KSU_SUSFS_OPEN_REDIRECT \
+             -e KSU_SUSFS_SUS_MAP -d KSU_SUSFS_ENABLE_LOG -d KSU_SUSFS_PRIORITY_UID_FILTER \
+             -e KSU_LSM_SECURITY_HOOKS -e KSU_FEATURE_ADBROOT -e KSU_HEURISTIC_IN_TREE_BUILD \
+             -d KSU_HACK_ARM64_BRANCH_LINK -d KSU_TAMPER_SYSCALL_TABLE -d KSU_DEBUG
+          # 4.19 低风险优化
+          $K --file "$OUT" \
+             -e KALLSYMS -e KALLSYMS_ALL \
+             -e SECURITY -e SECURITY_NETWORK -e SECURITY_SELINUX -e SECURITY_SELINUX_DEVELOP \
+             -e SECCOMP -e SECCOMP_FILTER -e AUDIT -e AUDITSYSCALL \
+             -d HZ_250 -e HZ_300 \
+             -e KSM \
+             -e TRANSPARENT_HUGEPAGE -e TRANSPARENT_HUGEPAGE_ALWAYS -d TRANSPARENT_HUGEPAGE_MADVISE \
+             -e TCP_CONG_ADVANCED -e TCP_CONG_BBR -d DEFAULT_CUBIC -e DEFAULT_BBR --set-str DEFAULT_TCP_CONG bbr \
+             -d DEFAULT_PFIFO_FAST -e NET_SCH_DEFAULT -e DEFAULT_FQ -e NET_SCH_FQ -e NET_SCH_FQ_CODEL -e NET_SCH_CAKE \
+             -e MQ_IOSCHED_KYBER -e IOSCHED_BFQ -e IOSCHED_DEADLINE \
+             -e SYSVIPC -e POSIX_MQUEUE -e IPC_NS -e PID_NS -e BPF_STREAM_PARSER -e DEVTMPFS \
+             -e CC_OPTIMIZE_FOR_PERFORMANCE -d CC_OPTIMIZE_FOR_SIZE \
+             -d DYNAMIC_DEBUG -d DYNAMIC_DEBUG_CORE -d SCHEDSTATS -d SCHED_DEBUG -d DEBUG_LIST \
+             -d DEBUG_INFO -d DEBUG_INFO_DWARF4 -d KASAN -d UBSAN -d KFENCE -d IKHEADERS
+          echo "DEFCONFIG_NAME=sukisu_nova_${DEF}" >> "$GITHUB_ENV"
+          echo '--- KSU/SUSFS/优化 关键行 ---'
+          grep -nE 'CONFIG_KSU|SUSFS|CONFIG_KPM|CONFIG_HZ|TRANSPARENT|DEFAULT_BBR|DEFAULT_TCP_CONG|NET_SCH_DEFAULT|DEFAULT_FQ|CC_OPTIMIZE|KALLSYMS_ALL' "$OUT" | head -60
+
+      - name: Build kernel
+        env:
+          ARCH: arm64
+          SUBARCH: arm64
+        run: |
+          set -eo pipefail
+          export PATH="$GITHUB_WORKSPACE/toolchain/proton-clang/bin:$PATH"
+          make O=out ARCH=arm64 CC=clang HOSTCC=gcc HOSTCXX=g++ \
+            CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+            CLANG_TRIPLE=aarch64-linux-gnu- "$DEFCONFIG_NAME" 2>&1 | tee build.log
+          make O=out ARCH=arm64 SUBARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm \
+            OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip HOSTCC=gcc HOSTCXX=g++ \
+            CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+            CLANG_TRIPLE=aarch64-linux-gnu- CONFIG_NO_ERROR_ON_MISMATCH=y -j"$(nproc)" 2>&1 | tee -a build.log
+          ls -la out/arch/arm64/boot/Image* || true
+          echo '--- final config ---'
+          grep -E 'CONFIG_KSU|CONFIG_KPM|CONFIG_HZ=|CONFIG_TRANSPARENT_HUGEPAGE|CONFIG_DEFAULT_BBR|CONFIG_DEFAULT_FQ|CONFIG_DEFAULT_TCP_CONG|CONFIG_CC_OPTIMIZE' out/.config | head -60 || true
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sukisu-nova-419-build-log
+          path: build.log
+          if-no-files-found: warn
+
+      - name: Publish failure summary (failure only)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          { echo "run $GITHUB_RUN_ID"; grep -nE "error:|fatal error|undefined reference|No rule to make target|Error [0-9]" build.log | tail -200; echo ---; tail -80 build.log; } > fail-summary.txt 2>/dev/null
+          head -c 200000 fail-summary.txt | base64 -w0 > fail-summary.b64
+          python3 - <<'PYEOF'
+          import json, os, urllib.request
+          token = os.environ.get('GH_TOKEN', '')
+          repo = os.environ.get('GITHUB_REPOSITORY', '')
+          run = os.environ.get('GITHUB_RUN_ID', '0')
+          data = open('fail-summary.b64', 'rb').read()
+          body = json.dumps({'message': 'ci: build failure summary ' + run, 'content': data.decode()}).encode()
+          req = urllib.request.Request('https://api.github.com/repos/%s/contents/ci-logs/fail-%s.txt' % (repo, run), data=body, method='PUT', headers={'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'})
+          try:
+              print(urllib.request.urlopen(req, timeout=60).status)
+          except Exception as e:
+              print('publish fail-summary:', e)
+          PYEOF
+
+      - name: Package AnyKernel3
+        run: |
+          set -euo pipefail
+          git clone --depth=1 -b cupida-denniz https://github.com/DivitMittal/AnyKernel3.git AnyKernel3
+          cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/ 2>/dev/null || cp out/arch/arm64/boot/Image AnyKernel3/
+          cd AnyKernel3 && rm -rf .git
+          ZIP="SukiSU_Nova_KPM_OP6893_K9Pro5G_$(date +%Y%m%d%H%M).zip"
+          zip -r9 "$ZIP" . >/dev/null
+          mv "$ZIP" "$GITHUB_WORKSPACE/"
+
+      - name: Upload flashable zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: SukiSU-Nova-KPM-OP6893-AnyKernel3
+          path: SukiSU_Nova_KPM_OP6893_K9Pro5G_*.zip
+
+      - name: Upload to GitHub Release v1.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release upload v1.0 SukiSU_Nova_KPM_OP6893_K9Pro5G_*.zip --clobber
+          curl -k -L --fail --max-time 180 -o SukiSU_Nova_v3.0.1_manager.apk \
+            https://git.nya.shirkneko.top:20003/shirkneko/SukiSU/releases/download/v3.0.1/SukiSU_Nova_v3.0.1_35203-release.apk || true
+          if [ -s SukiSU_Nova_v3.0.1_manager.apk ]; then
+            gh release upload v1.0 SukiSU_Nova_v3.0.1_manager.apk --clobber || true
+          fi
+          gh release view v1.0 --json assets --jq '.assets[].name' | tail -20 || true
