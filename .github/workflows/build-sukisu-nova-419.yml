@@ -336,6 +336,24 @@ jobs:
              -e CC_OPTIMIZE_FOR_PERFORMANCE -d CC_OPTIMIZE_FOR_SIZE \
              -d DYNAMIC_DEBUG -d DYNAMIC_DEBUG_CORE -d SCHEDSTATS -d SCHED_DEBUG -d DEBUG_LIST \
              -d DEBUG_INFO -d DEBUG_INFO_DWARF4 -d KASAN -d UBSAN -d KFENCE -d IKHEADERS
+          # ===== A 档：下一批优化 =====
+          $K --file "$OUT" -e RCU_EXPERT -e RCU_NOCB_CPU -e CMDLINE_EXTEND -d CMDLINE_FROM_BOOTLOADER \
+             -e CLEANCACHE -e FRONTSWAP -e HYBRIDSWAP_ASYNC_COMPRESS \
+             -e BLK_WBT -e BLK_WBT_MQ -e SCHED_AUTOGROUP \
+             -d HZ_300 -e HZ_1000 -e KSU_NOPRINTK -d CPU_FREQ_STAT -d FRAME_POINTER
+          python3 - "$OUT" <<'PYEOF'
+          import sys
+          p = sys.argv[1]
+          s = open(p, encoding='utf-8', errors='surrogateescape').read()
+          old = 'CONFIG_CMDLINE="console=tty0 console=ttyMT3,921600n1 root=/dev/ram vmalloc=496M slub_max_order=0 slub_debug=O "'
+          new = 'CONFIG_CMDLINE="console=tty0 console=ttyMT3,921600n1 root=/dev/ram vmalloc=496M slub_max_order=0 slub_debug=O rcu_nocbs=0-7 elevator=kyber "'
+          if old in s:
+              s = s.replace(old, new, 1)
+              open(p, 'w', encoding='utf-8', errors='surrogateescape').write(s)
+              print('[ok] CMDLINE += rcu_nocbs=0-7 elevator=kyber')
+          else:
+              print('CMDLINE old line not found, skipped')
+          PYEOF
           echo "DEFCONFIG_NAME=sukisu_nova_${DEF}" >> "$GITHUB_ENV"
           echo '--- KSU/SUSFS/优化 关键行 ---'
           grep -nE 'CONFIG_KSU|SUSFS|CONFIG_KPM|CONFIG_HZ|TRANSPARENT|DEFAULT_BBR|DEFAULT_TCP_CONG|NET_SCH_DEFAULT|DEFAULT_FQ|CC_OPTIMIZE|KALLSYMS_ALL' "$OUT" | head -60
