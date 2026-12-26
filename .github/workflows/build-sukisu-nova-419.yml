@@ -11,7 +11,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubunty-22.04
     permissions:
       contents: write
     steps:
@@ -241,7 +241,7 @@ jobs:
           p = 'include/linux/kconfig.h'
           s = rd(p)
           if 'struct device;' not in s:
-              s += '\nstruct device;\n'
+              s += '\n#ifndef __ASSEMBLY__\nstruct device;\n#endif\n'
               wr(p, s)
               print('[ok] kconfig.h struct device')
 
