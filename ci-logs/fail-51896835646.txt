@@ -1,0 +1,120 @@
+run 51896835646
+=== patch.log ===
+[ok] susfs_def.h
+[ok] fs/susfs.c stubs
+[ok] open.c / stat.c legacy ABI renames
+[ok] read_write.c ksu_handle_sys_read(fd)
+[ok] sucompat.c 4.19 ABI
+[ok] kernel_compat.h current_user_stack_pointer
+[ok] apusys_dbg.h struct device
+[ok] kconfig.h struct device
+[ok] mmu_gather tlb_remove_table_sync_one
+[ok] zram_drv current_is_swapd()
+[ok] zram_drv include swap.h
+[ok] hybridswap_akcompress includes
+[ok] fs/exec.c post-exec sucompat
+ALL 4.19 SUKISU-NOVA PATCHES OK
+1394:../include/linux/huge_mm.h:100:22: error: use of undeclared identifier 'VM_NOHUGEPAGE'
+1397:../include/linux/huge_mm.h:117:29: error: use of undeclared identifier 'VM_HUGEPAGE'
+1400:../include/linux/huge_mm.h:190:10: error: implicit declaration of function 'pmd_none' [-Werror,-Wimplicit-function-declaration]
+1409:../include/linux/huge_mm.h:190:28: error: implicit declaration of function 'pmd_present' [-Werror,-Wimplicit-function-declaration]
+1418:../include/linux/huge_mm.h:197:2: error: implicit declaration of function 'mmap_assert_locked' [-Werror,-Wimplicit-function-declaration]
+1421:../include/linux/huge_mm.h:198:27: error: implicit declaration of function 'pmd_trans_huge' [-Werror,-Wimplicit-function-declaration]
+1424:../include/linux/huge_mm.h:198:51: error: implicit declaration of function 'pmd_devmap' [-Werror,-Wimplicit-function-declaration]
+1427:../include/linux/huge_mm.h:206:2: error: implicit declaration of function 'mmap_assert_locked' [-Werror,-Wimplicit-function-declaration]
+1430:../include/linux/huge_mm.h:207:6: error: implicit declaration of function 'pud_trans_huge' [-Werror,-Wimplicit-function-declaration]
+1433:../include/linux/huge_mm.h:207:30: error: implicit declaration of function 'pud_devmap' [-Werror,-Wimplicit-function-declaration]
+1436:../include/linux/huge_mm.h:214:15: error: implicit declaration of function 'PageTransHuge' [-Werror,-Wimplicit-function-declaration]
+1439:../include/linux/huge_mm.h:236:37: error: implicit declaration of function 'pmd_pfn' [-Werror,-Wimplicit-function-declaration]
+1442:../include/linux/huge_mm.h:236:53: error: implicit declaration of function 'pmd_present' [-Werror,-Wimplicit-function-declaration]
+1456:../include/linux/pgtable.h:872:19: error: static declaration of 'pud_trans_huge' follows non-static declaration
+1472:../include/linux/mmap_lock.h:75:20: error: static declaration of 'mmap_assert_locked' follows non-static declaration
+1489:../include/linux/page-flags.h:556:19: error: static declaration of 'PageTransHuge' follows non-static declaration
+1504:../include/linux/mm.h:567:19: error: static declaration of 'pmd_devmap' follows non-static declaration
+1519:../include/linux/mm.h:571:19: error: static declaration of 'pud_devmap' follows non-static declaration
+1527:make[4]: *** [../scripts/Makefile.build:333: drivers/block/zram/hybridswap/hybridswap_akcompress.o] Error 1
+1528:make[3]: *** [../scripts/Makefile.build:637: drivers/block/zram] Error 2
+1529:make[2]: *** [../scripts/Makefile.build:637: drivers/block] Error 2
+1573:make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:1292: drivers] Error 2
+2226:make: *** [Makefile:153: sub-make] Error 2
+---
+  CC      net/ipv4/netfilter.o
+  CC      net/wireless/reg.o
+  CC      net/netfilter/xt_policy.o
+  CC      net/sctp/stream.o
+  CC      net/netfilter/xt_quota.o
+  CC      net/ipv4/inet_diag.o
+  CC      net/sctp/auth.o
+  CC      net/netfilter/xt_quota2.o
+  CC      net/netfilter/xt_realm.o
+  CC      net/sctp/offload.o
+  CC      net/wireless/scan.o
+  CC      net/netfilter/xt_recent.o
+  CC      net/ipv4/tcp_diag.o
+  CC      net/sctp/stream_sched.o
+  CC      net/ipv4/udp_diag.o
+  CC      net/netfilter/xt_sctp.o
+  CC      net/sctp/stream_sched_prio.o
+  CC      net/ipv4/tcp_bbr.o
+  CC      net/netfilter/xt_socket.o
+  CC      net/sctp/stream_sched_rr.o
+  CC      net/wireless/nl80211.o
+  CC      net/ipv4/tcp_bic.o
+  CC      net/netfilter/xt_state.o
+  CC      net/sctp/stream_interleave.o
+  CC      net/ipv4/tcp_cubic.o
+  CC      net/netfilter/xt_statistic.o
+  CC      net/sctp/proc.o
+  CC      net/netfilter/xt_string.o
+  CC      net/ipv4/xfrm4_policy.o
+  CC      net/netfilter/xt_tcpmss.o
+  CC      net/sctp/sysctl.o
+  CC      net/ipv4/xfrm4_state.o
+  CC      net/netfilter/xt_time.o
+  CC      net/sctp/ipv6.o
+  CC      net/ipv4/xfrm4_input.o
+  CC      net/netfilter/xt_u32.o
+  AR      net/netfilter/built-in.a
+  CC      net/sctp/diag.o
+  CC      net/xfrm/xfrm_policy.o
+  CC      net/ipv4/xfrm4_output.o
+  AR      net/sctp/built-in.a
+  CC      net/wireless/mlme.o
+  CC      net/ipv4/xfrm4_protocol.o
+  CC      net/wireless/ibss.o
+  CC      net/xfrm/xfrm_state.o
+  CC      net/wireless/sme.o
+  CC      net/ipv4/bpf_tcp_ca.o
+  CC      net/socket.o
+  CC [M]  net/ipv4/tcp_westwood.o
+  CC      net/xfrm/xfrm_hash.o
+  CC [M]  net/ipv4/tcp_htcp.o
+  CC      net/xfrm/xfrm_input.o
+  CC      net/wireless/chan.o
+  AR      net/ipv4/built-in.a
+  CC      net/xfrm/xfrm_output.o
+  CC      net/compat.o
+  CC      net/xfrm/xfrm_sysctl.o
+  CC      net/wireless/ethtool.o
+  CC      net/xfrm/xfrm_replay.o
+  CC      net/sysctl_net.o
+  CC      net/wireless/mesh.o
+  CC      net/xfrm/xfrm_device.o
+  CC      net/xfrm/xfrm_proc.o
+  CC      net/wireless/ap.o
+  CC      net/xfrm/xfrm_algo.o
+  CC      net/wireless/trace.o
+  CC      net/xfrm/xfrm_user.o
+  CC      net/wireless/ocb.o
+  CC      net/xfrm/xfrm_ipcomp.o
+  CC      net/wireless/of.o
+  CC      net/xfrm/xfrm_interface_core.o
+  CC      net/wireless/shipped-certs.o
+  CC      net/wireless/wext-core.o
+  AR      net/xfrm/built-in.a
+  CC      net/wireless/wext-proc.o
+  CC      net/wireless/wext-priv.o
+  AR      net/wireless/built-in.a
+  AR      net/built-in.a
+make[1]: Leaving directory '/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/out'
+make: *** [Makefile:153: sub-make] Error 2
