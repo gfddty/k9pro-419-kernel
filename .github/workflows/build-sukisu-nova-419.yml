@@ -152,7 +152,7 @@ jobs:
           print('[ok] read_write.c ksu_handle_sys_read(fd)')
 
           # 6. feature/sucompat.c: add the 4.19 legacy-ABI entry points
-          p = 'feature/sucompat.c'
+          p = 'KernelSU/kernel/feature/sucompat.c'
           s = rd(p)
           if 'ksu_handle_faccessat_legacy' not in s:
               anchor = '#endif /* LINUX_VERSION_CODE >= KERNEL_VERSION(3, 14, 0) */'
@@ -208,7 +208,7 @@ jobs:
               print('[ok] sucompat.c 4.19 ABI')
 
           # 7. kernel_compat.h: current_user_stack_pointer() helper for 4.19 arm64
-          p = 'kernel_compat.h'
+          p = 'KernelSU/kernel/kernel_compat.h'
           s = rd(p)
           if 'current_user_stack_pointer' not in s:
               s += '''
