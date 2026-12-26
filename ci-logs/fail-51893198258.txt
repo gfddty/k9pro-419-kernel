@@ -1,0 +1,101 @@
+run 51893198258
+=== patch.log ===
+[ok] susfs_def.h
+[ok] fs/susfs.c stubs
+[ok] open.c / stat.c legacy ABI renames
+[ok] read_write.c ksu_handle_sys_read(fd)
+[ok] sucompat.c 4.19 ABI
+[ok] kernel_compat.h current_user_stack_pointer
+[ok] apusys_dbg.h struct device
+[ok] kconfig.h struct device
+[ok] mmu_gather tlb_remove_table_sync_one
+[ok] fs/exec.c post-exec sucompat
+ALL 4.19 SUKISU-NOVA PATCHES OK
+1224:../drivers/block/zram/zram_drv.c:1454:7: error: implicit declaration of function 'current_is_kswapd' [-Werror,-Wimplicit-function-declaration]
+1231:../drivers/block/zram/zram_drv.c:1454:47: error: too many arguments to function call, expected 0, have 1
+1241:make[4]: *** [../scripts/Makefile.build:333: drivers/block/zram/zram_drv.o] Error 1
+1242:make[3]: *** [../scripts/Makefile.build:637: drivers/block/zram] Error 2
+1243:make[2]: *** [../scripts/Makefile.build:637: drivers/block] Error 2
+1376:make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:1292: drivers] Error 2
+2129:make: *** [Makefile:153: sub-make] Error 2
+---
+  CC      net/sctp/stream_interleave.o
+  CC      net/netfilter/xt_ecn.o
+  CC      net/ipv4/tcp_bic.o
+  CC      net/netfilter/xt_esp.o
+  CC      net/sctp/proc.o
+  CC      net/ipv4/tcp_cubic.o
+  CC      net/netfilter/xt_hashlimit.o
+  CC      net/sctp/sysctl.o
+  CC      net/ipv4/xfrm4_policy.o
+  CC      net/netfilter/xt_helper.o
+  CC      net/sctp/ipv6.o
+  CC      net/ipv4/xfrm4_state.o
+  CC      net/netfilter/xt_hl.o
+  CC      net/wireless/mlme.o
+  CC      net/sctp/diag.o
+  CC      net/ipv4/xfrm4_input.o
+  CC      net/netfilter/xt_iprange.o
+  AR      net/sctp/built-in.a
+  CC      net/xfrm/xfrm_policy.o
+  CC      net/netfilter/xt_l2tp.o
+  CC      net/ipv4/xfrm4_output.o
+  CC      net/netfilter/xt_length.o
+  CC      net/wireless/ibss.o
+  CC      net/netfilter/xt_limit.o
+  CC      net/ipv4/xfrm4_protocol.o
+  CC      net/netfilter/xt_mac.o
+  CC      net/xfrm/xfrm_state.o
+  CC      net/netfilter/xt_multiport.o
+  CC      net/wireless/sme.o
+  CC      net/ipv4/bpf_tcp_ca.o
+  CC      net/netfilter/xt_owner.o
+  CC [M]  net/ipv4/tcp_westwood.o
+  CC      net/netfilter/xt_physdev.o
+  CC [M]  net/ipv4/tcp_htcp.o
+  CC      net/netfilter/xt_pkttype.o
+  CC      net/xfrm/xfrm_hash.o
+  CC      net/wireless/chan.o
+  CC      net/xfrm/xfrm_input.o
+  CC      net/netfilter/xt_policy.o
+  AR      net/ipv4/built-in.a
+  CC      net/socket.o
+  CC      net/netfilter/xt_quota.o
+  CC      net/netfilter/xt_quota2.o
+  CC      net/xfrm/xfrm_output.o
+  CC      net/wireless/ethtool.o
+  CC      net/netfilter/xt_realm.o
+  CC      net/compat.o
+  CC      net/netfilter/xt_recent.o
+  CC      net/xfrm/xfrm_sysctl.o
+  CC      net/netfilter/xt_sctp.o
+  CC      net/xfrm/xfrm_replay.o
+  CC      net/wireless/mesh.o
+  CC      net/sysctl_net.o
+  CC      net/netfilter/xt_socket.o
+  CC      net/wireless/ap.o
+  CC      net/xfrm/xfrm_device.o
+  CC      net/netfilter/xt_state.o
+  CC      net/xfrm/xfrm_proc.o
+  CC      net/wireless/trace.o
+  CC      net/netfilter/xt_statistic.o
+  CC      net/wireless/ocb.o
+  CC      net/netfilter/xt_string.o
+  CC      net/xfrm/xfrm_algo.o
+  CC      net/netfilter/xt_tcpmss.o
+  CC      net/wireless/of.o
+  CC      net/netfilter/xt_time.o
+  CC      net/xfrm/xfrm_user.o
+  CC      net/wireless/shipped-certs.o
+  CC      net/netfilter/xt_u32.o
+  CC      net/xfrm/xfrm_ipcomp.o
+  AR      net/netfilter/built-in.a
+  CC      net/wireless/wext-core.o
+  CC      net/xfrm/xfrm_interface_core.o
+  CC      net/wireless/wext-proc.o
+  CC      net/wireless/wext-priv.o
+  AR      net/wireless/built-in.a
+  AR      net/xfrm/built-in.a
+  AR      net/built-in.a
+make[1]: Leaving directory '/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/out'
+make: *** [Makefile:153: sub-make] Error 2
