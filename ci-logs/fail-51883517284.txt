@@ -1,0 +1,98 @@
+run 51883517284
+=== patch.log ===
+[ok] susfs_def.h
+[ok] fs/susfs.c stubs
+[ok] open.c / stat.c legacy ABI renames
+[ok] read_write.c ksu_handle_sys_read(fd)
+[ok] sucompat.c 4.19 ABI
+[ok] kernel_compat.h current_user_stack_pointer
+[ok] apusys_dbg.h struct device
+[ok] kconfig.h struct device
+[ok] khugepaged arm64 tlb helper
+[ok] fs/exec.c post-exec sucompat
+ALL 4.19 SUKISU-NOVA PATCHES OK
+676:../mm/khugepaged.c:33:13: error: static declaration of 'tlb_remove_table_sync_one' follows non-static declaration
+683:make[2]: *** [../scripts/Makefile.build:333: mm/khugepaged.o] Error 1
+684:make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:1292: mm] Error 2
+1115:make: *** [Makefile:153: sub-make] Error 2
+---
+  CC      fs/ioctl.o
+  CC      kernel/module.o
+  CC      fs/readdir.o
+  CC      kernel/kallsyms.o
+  CC      fs/select.o
+  CC      kernel/compat.o
+  CC      kernel/utsname.o
+  CC      fs/dcache.o
+  CC      kernel/pid_namespace.o
+  GZIP    kernel/config_data.gz
+  CC      fs/inode.o
+  CC      fs/attr.o
+  CC      kernel/stop_machine.o
+  CC      fs/bad_inode.o
+  CC      kernel/audit.o
+  CC      fs/file.o
+  CC      kernel/auditfilter.o
+  CC      fs/filesystems.o
+  CC      kernel/auditsc.o
+  CC      fs/namespace.o
+  CC      kernel/audit_watch.o
+  CC      fs/seq_file.o
+  CC      kernel/audit_fsnotify.o
+  CC      fs/xattr.o
+  CC      kernel/audit_tree.o
+  CC      fs/libfs.o
+  CC      kernel/kprobes.o
+  CC      fs/fs-writeback.o
+  CC      kernel/seccomp.o
+  CC      kernel/utsname_sysctl.o
+  CC      fs/pnode.o
+  CC      kernel/taskstats.o
+  CC      fs/splice.o
+  CC      kernel/tsacct.o
+  CC      fs/sync.o
+  CC      kernel/tracepoint.o
+  CC      fs/utimes.o
+  CC      fs/d_path.o
+  CC      kernel/irq_work.o
+  CC      fs/stack.o
+  CC      fs/fs_struct.o
+  CC      kernel/cpu_pm.o
+  CC      fs/statfs.o
+  CC      kernel/iomem.o
+  CC      fs/fs_pin.o
+  CC      kernel/rseq.o
+  CC      fs/nsfs.o
+  CC      fs/fs_context.o
+  UPD     kernel/config_data.h
+  CC      kernel/configs.o
+  CC      fs/fs_parser.o
+  CC      fs/susfs.o
+  AR      kernel/built-in.a
+  CC      fs/buffer.o
+  CC      fs/block_dev.o
+  CC      fs/direct-io.o
+  CC      fs/mpage.o
+  CC      fs/proc_namespace.o
+  CC      fs/eventpoll.o
+  CC      fs/anon_inodes.o
+  CC      fs/signalfd.o
+  CC      fs/timerfd.o
+  CC      fs/eventfd.o
+  CC      fs/userfaultfd.o
+  CC      fs/aio.o
+  CC      fs/locks.o
+  CC      fs/compat.o
+  CC      fs/compat_ioctl.o
+  CC      fs/binfmt_script.o
+  CC      fs/binfmt_elf.o
+  CC      fs/compat_binfmt_elf.o
+  CC      fs/mbcache.o
+  CC      fs/posix_acl.o
+  CC      fs/coredump.o
+  CC      fs/drop_caches.o
+  CC      fs/iomap.o
+  CC      fs/dcookies.o
+  AR      fs/built-in.a
+make[1]: Leaving directory '/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/out'
+make: *** [Makefile:153: sub-make] Error 2
