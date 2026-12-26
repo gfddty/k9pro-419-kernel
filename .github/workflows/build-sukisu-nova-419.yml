@@ -272,6 +272,16 @@ jobs:
                   wr(p, s)
                   print('[ok] zram_drv include swap.h')
 
+          # 7f. HYBRIDSWAP_ASYNC_COMPRESS: hybridswap_akcompress.c lacks 4.19 helper includes
+          p = 'drivers/block/zram/hybridswap/hybridswap_akcompress.c'
+          s = rd(p)
+          if '#include <linux/mm_inline.h>' not in s:
+              old = '#include <linux/freezer.h>'
+              if old in s:
+                  s = s.replace(old, old + '\n#include <linux/mm_inline.h>\n#include <linux/genhd.h>', 1)
+                  wr(p, s)
+                  print('[ok] hybridswap_akcompress includes')
+
           # 8. fs/exec.c: post-execveat sucompat hook (install su fd) like the 5.10 SUSFS patch
           p = 'fs/exec.c'
           s = rd(p)
