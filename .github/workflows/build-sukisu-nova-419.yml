@@ -62,7 +62,7 @@ jobs:
               return pathlib.Path(p).read_text(encoding='utf-8', errors='surrogateescape')
 
           def wr(p, s):
-             pathlib.Path(p).write_text(s, encoding='utf-8', errors='surrogateescape')
+              pathlib.Path(p).write_text(s, encoding='utf-8', errors='surrogateescape')
 
           def must_sub(s, pattern, repl, label):
               n = len(re.findall(pattern, s))
@@ -82,7 +82,7 @@ jobs:
           p = 'include/linux/susfs_def.h'
           s = rd(p)
           if 'TIF_PROC_NO_SU' not in s:
-              anchor = '#endif // #ifndef KSU_SUSFS_DEF_HH'
+              anchor = '#endif // #ifndef KSU_SUSFS_DEF_H'
               if anchor not in s:
                   sys.exit('PATCH MISS: susfs_def anchor')
               add = '''/* SukiSU-Nova builtin 4.19 inline-hook compat */
@@ -273,7 +273,7 @@ jobs:
                   print('[ok] zram_drv include swap.h')
 
           # 7f. HYBRIDSWAP_ASYNC_COMPRESS: hybridswap_akcompress.c lacks 4.19 helper include/macro
-p = 'drivers/block/zram/hybridswap/hybridswap_akcompress.c'
+          p = 'drivers/block/zram/hybridswap/hybridswap_akcompress.c'
           s = rd(p)
           if '#include <linux/genhd.h>' not in s:
               old = '#include <linux/freezer.h>'
@@ -287,7 +287,6 @@ p = 'drivers/block/zram/hybridswap/hybridswap_akcompress.c'
                   s = s.replace(old, old + '\n#ifndef lru_to_page\n#define lru_to_page(head) (list_entry((head)->prev, struct page, lru))\n#endif', 1)
                   wr(p, s)
                   print('[ok] hybridswap_akcompress lru_to_page macro')
-
           # 8. fs/exec.c: post-execveat sucompat hook (install su fd) like the 5.10 SUSFS patch
           p = 'fs/exec.c'
           s = rd(p)
@@ -460,7 +459,7 @@ p = 'drivers/block/zram/hybridswap/hybridswap_akcompress.c'
           set -euo pipefail
           gh release upload v1.0 SukiSU_Nova_KPM_OP6893_K9Pro5G_*.zip --clobber
           curl -k -L --fail --max-time 180 -o SukiSU_Nova_v3.0.1_manager.apk \
-            ghttps://git.nya.shirkneko.top:20003/shirkneko/SukiSU/releases/download/v3.0.1/SukiSU_Nova_v3.0.1_35203-release.apk || true
+            https://git.nya.shirkneko.top:20003/shirkneko/SukiSU/releases/download/v3.0.1/SukiSU_Nova_v3.0.1_35203-release.apk || true
           if [ -s SukiSU_Nova_v3.0.1_manager.apk ]; then
             gh release upload v1.0 SukiSU_Nova_v3.0.1_manager.apk --clobber || true
           fi
