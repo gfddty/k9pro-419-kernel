@@ -55,7 +55,7 @@ jobs:
       - name: Apply SukiSU-Nova 4.19 patches
         run: |
           set -euo pipefail
-          python3 - <<'PYEOF'
+          python3 - <<'PYEOF' 2>&1 | tee patch.log
           import pathlib, re, sys
 
           def rd(p):
@@ -337,7 +337,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set +e
-          { echo "run $GITHUB_RUN_ID"; grep -nE "error:|fatal error|undefined reference|No rule to make target|Error [0-9]" build.log | tail -200; echo ---; tail -80 build.log; } > fail-summary.txt 2>/dev/null
+          { echo "run $GITHUB_RUN_ID"; if [ -f patch.log ]; then echo "=== patch.log ==="; tail -200 patch.log; fi; if [ -f build.log ]; then grep -nE "error:|fatal error|undefined reference|No rule to make target|Error [0-9]" build.log | tail -200; echo ---; tail -80 build.log; fi; } > fail-summary.txt 2>/dev/null
           head -c 200000 fail-summary.txt | base64 -w0 > fail-summary.b64
           python3 - <<'PYEOF'
           import json, os, urllib.request
