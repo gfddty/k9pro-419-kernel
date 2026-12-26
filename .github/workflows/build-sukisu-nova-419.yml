@@ -258,6 +258,20 @@ jobs:
               wr(p, s)
               print('[ok] mmu_gather tlb_remove_table_sync_one')
 
+          # 7e. HYBRIDSWAP_ASYNC_COMPRESS: 4.19 needs swap.h include and current_is_swapd() has no arg
+          p = 'drivers/block/zram/zram_drv.c'
+          s = rd(p)
+          if 'current_is_swapd(current)' in s:
+              s = s.replace('current_is_swapd(current)', 'current_is_swapd()')
+              wr(p, s)
+              print('[ok] zram_drv current_is_swapd()')
+          if '#include <linux/swap.h>' not in s:
+              old = '#include "zram_drv.h"'
+              if old in s:
+                  s = s.replace(old, '#include <linux/swap.h>\n' + old, 1)
+                  wr(p, s)
+                  print('[ok] zram_drv include swap.h')
+
           # 8. fs/exec.c: post-execveat sucompat hook (install su fd) like the 5.10 SUSFS patch
           p = 'fs/exec.c'
           s = rd(p)
