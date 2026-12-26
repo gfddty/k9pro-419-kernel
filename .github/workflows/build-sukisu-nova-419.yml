@@ -223,6 +223,19 @@ jobs:
               wr(p, s)
               print('[ok] kernel_compat.h current_user_stack_pointer')
 
+          # 7b. apusys_dbg.h: add the missing forward declaration (mediatek subtree is -Werror)
+          p = 'drivers/misc/mediatek/apusys/midware/1.1/apusys_dbg.h'
+          s = rd(p)
+          if 'struct device;' not in s:
+              lines2 = s.splitlines(True)
+              for i, ln in enumerate(lines2):
+                  if ln.strip() == '#define __APUSYS_DEBUG_H__':
+                      lines2.insert(i + 1, '\nstruct device;\n')
+                      break
+              s = ''.join(lines2)
+              wr(p, s)
+              print('[ok] apusys_dbg.h struct device')
+
           # 8. fs/exec.c: post-execveat sucompat hook (install su fd) like the 5.10 SUSFS patch
           p = 'fs/exec.c'
           s = rd(p)
@@ -297,7 +310,7 @@ jobs:
              -e TCP_CONG_ADVANCED -e TCP_CONG_BBR -d DEFAULT_CUBIC -e DEFAULT_BBR --set-str DEFAULT_TCP_CONG bbr \
              -d DEFAULT_PFIFO_FAST -e NET_SCH_DEFAULT -e DEFAULT_FQ -e NET_SCH_FQ -e NET_SCH_FQ_CODEL -e NET_SCH_CAKE \
              -e MQ_IOSCHED_KYBER -e IOSCHED_BFQ -e IOSCHED_DEADLINE \
-             -e SYSVIPC -e POSIX_MQUEUE -e IPC_NS -e PID_NS -e BPF_STREAM_PARSER -e DEVTMPFS \
+             -e SYSVIPC -e POSIX_MQUEUE -e IPC_NS -e PID_NS -e DEVTMPFS \
              -e CC_OPTIMIZE_FOR_PERFORMANCE -d CC_OPTIMIZE_FOR_SIZE \
              -d DYNAMIC_DEBUG -d DYNAMIC_DEBUG_CORE -d SCHEDSTATS -d SCHED_DEBUG -d DEBUG_LIST \
              -d DEBUG_INFO -d DEBUG_INFO_DWARF4 -d KASAN -d UBSAN -d KFENCE -d IKHEADERS
