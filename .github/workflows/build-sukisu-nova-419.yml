@@ -127,6 +127,7 @@ jobs:
           void susfs_set_sus_path_uid_filter(void __user **user_info) { (void)user_info; }
           void susfs_parse_sus_path_app_strings(void) { }
           #endif
+          int ksu_handle_devpts(struct inode *inode) { (void)inode; return 0; }
           '''
               wr(p, s)
               print('[ok] fs/susfs.c stubs')
@@ -244,6 +245,17 @@ jobs:
               s += '\n#ifndef __ASSEMBLY__\nstruct device;\n#endif\n'
               wr(p, s)
               print('[ok] kconfig.h struct device')
+
+          # 7d. mm/khugepaged.c: tlb_remove_table_sync_one() is only defined for s390/arm
+          p = 'mm/khugepaged.c'
+          s = rd(p)
+          if 'defined(CONFIG_ARM64)' not in s:
+              old = '#if defined(CONFIG_S390) || defined(CONFIG_ARM)'
+              if old not in s:
+                  sys.exit('PATCH MISS: khugepaged guard')
+              s = s.replace(old, '#if defined(CONFIG_S390) || defined(CONFIG_ARM) || defined(CONFIG_ARM64)', 1)
+              wr(p, s)
+              print('[ok] khugepaged arm64 tlb helper')
 
           # 8. fs/exec.c: post-execveat sucompat hook (install su fd) like the 5.10 SUSFS patch
           p = 'fs/exec.c'
