@@ -1,0 +1,104 @@
+run 51873375466
+=== patch.log ===
+[ok] susfs_def.h
+[ok] fs/susfs.c stubs
+[ok] open.c / stat.c legacy ABI renames
+[ok] read_write.c ksu_handle_sys_read(fd)
+[ok] sucompat.c 4.19 ABI
+[ok] kernel_compat.h current_user_stack_pointer
+[ok] fs/exec.c post-exec sucompat
+ALL 4.19 SUKISU-NOVA PATCHES OK
+2056:../net/core/skmsg.c:493:25: error: use of undeclared identifier 'prot'
+2063:make[3]: *** [../scripts/Makefile.build:333: net/core/skmsg.o] Error 1
+2064:make[2]: *** [../scripts/Makefile.build:637: net/core] Error 2
+2065:make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:1292: net] Error 2
+2875:../drivers/misc/mediatek/apusys/midware/1.1/apusys_dbg.h:12:30: error: declaration of 'struct device' will not be visible outside of this function [-Werror,-Wvisibility]
+2878:../drivers/misc/mediatek/apusys/midware/1.1/apusys_dbg.h:14:30: error: declaration of 'struct device' will not be visible outside of this function [-Werror,-Wvisibility]
+2883:make[6]: *** [../scripts/Makefile.build:333: drivers/misc/mediatek/apusys/midware/1.1/mdw_cmd.o] Error 1
+2884:make[5]: *** [../scripts/Makefile.build:637: drivers/misc/mediatek/apusys/midware] Error 2
+2903:make[4]: *** [../scripts/Makefile.build:637: drivers/misc/mediatek/apusys] Error 2
+2917:make[3]: *** [../scripts/Makefile.build:637: drivers/misc/mediatek] Error 2
+2918:make[2]: *** [../scripts/Makefile.build:637: drivers/misc] Error 2
+2992:make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:1292: drivers] Error 2
+2994:make: *** [Makefile:153: sub-make] Error 2
+---
+  AR      drivers/misc/mediatek/audio_ipi/common_v2/built-in.a
+  AR      drivers/misc/mediatek/audio_ipi/built-in.a
+make[3]: *** [../scripts/Makefile.build:637: drivers/misc/mediatek] Error 2
+make[2]: *** [../scripts/Makefile.build:637: drivers/misc] Error 2
+make[2]: *** Waiting for unfinished jobs....
+  CC      drivers/net/phy/swphy.o
+  CC      drivers/net/usb/r8152.o
+  CC      drivers/net/phy/fixed_phy.o
+../drivers/net/usb/r8152.c:31849:19: warning: universal character names are only valid in C99 or C++ [-Wunicode]
+        sprintf(buf, "%d \u2103 (%d \u2109)\n", temp, temp * 9 / 5 + 32);
+                         ^~~~~~
+../drivers/net/usb/r8152.c:31849:30: warning: universal character names are only valid in C99 or C++ [-Wunicode]
+        sprintf(buf, "%d \u2103 (%d \u2109)\n", temp, temp * 9 / 5 + 32);
+                                    ^~~~~~
+  AR      drivers/net/slip/built-in.a
+  CC      drivers/net/ppp/ppp_async.o
+  CC      drivers/net/usb/asix_devices.o
+  AR      drivers/net/phy/built-in.a
+  CC      drivers/net/wireguard/main.o
+  CC      drivers/net/ppp/bsd_comp.o
+  AR      drivers/net/wireless/admtek/built-in.a
+  AR      drivers/net/wireless/ath/built-in.a
+  CC      drivers/net/ppp/ppp_deflate.o
+  AR      drivers/net/wireless/atmel/built-in.a
+  AR      drivers/net/wireless/broadcom/built-in.a
+  AR      drivers/net/wireless/cisco/built-in.a
+  AR      drivers/net/wireless/intel/built-in.a
+  AR      drivers/net/wireless/intersil/built-in.a
+  AR      drivers/net/wireless/marvell/built-in.a
+  AR      drivers/net/wireless/mediatek/built-in.a
+  AR      drivers/net/wireless/quantenna/built-in.a
+  AR      drivers/net/wireless/ralink/built-in.a
+  AR      drivers/net/wireless/realtek/built-in.a
+  AR      drivers/net/wireless/rsi/built-in.a
+  CC      drivers/net/wireguard/noise.o
+  AR      drivers/net/wireless/st/built-in.a
+  AR      drivers/net/wireless/ti/built-in.a
+  AR      drivers/net/wireless/zydas/built-in.a
+  AR      drivers/net/wireless/built-in.a
+  CC      drivers/net/wireguard/device.o
+  CC      drivers/net/ppp/ppp_mppe.o
+  CC      drivers/net/ppp/ppp_synctty.o
+  CC      drivers/net/wireguard/peer.o
+  CC      drivers/net/usb/asix_common.o
+  CC      drivers/net/ppp/pppox.o
+  CC      drivers/net/usb/ax88172a.o
+  CC      drivers/net/wireguard/timers.o
+2 warnings generated.
+  CC      drivers/net/usb/ax88179_178a.o
+  CC      drivers/net/wireguard/queueing.o
+  CC      drivers/net/ppp/pppoe.o
+  CC      drivers/net/usb/cdc_ether.o
+  CC      drivers/net/dummy.o
+  CC      drivers/net/wireguard/send.o
+  CC      drivers/net/ppp/pptp.o
+  CC      drivers/net/ifb.o
+  CC      drivers/net/wireguard/receive.o
+  CC      drivers/net/usb/net1080.o
+  AR      drivers/net/ppp/built-in.a
+  CC      drivers/net/wireguard/socket.o
+  CC      drivers/net/mii.o
+  CC      drivers/net/usb/cdc_subset.o
+  CC      drivers/net/wireguard/peerlookup.o
+  CC      drivers/net/Space.o
+  CC      drivers/net/usb/zaurus.o
+  CC      drivers/net/loopback.o
+  CC      drivers/net/wireguard/allowedips.o
+  CC      drivers/net/wireguard/ratelimiter.o
+  CC      drivers/net/usb/usbnet.o
+  CC      drivers/net/wireguard/cookie.o
+  CC      drivers/net/tun.o
+  CC      drivers/net/wireguard/netlink.o
+  CC      drivers/net/usb/cdc_ncm.o
+  CC      drivers/net/veth.o
+  AR      drivers/net/wireguard/built-in.a
+  AR      drivers/net/usb/built-in.a
+  AR      drivers/net/built-in.a
+make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:1292: drivers] Error 2
+make[1]: Leaving directory '/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/out'
+make: *** [Makefile:153: sub-make] Error 2
