@@ -20,7 +20,7 @@ jobs:
         with:
           repository: gfddty/android_kernel_oplus_mt6893
           ref: resukisu-susfs-kpm
-          submodules: false
+          submodules: recursive
           fetch-depth: 1
 
       - name: Install build dependencies
