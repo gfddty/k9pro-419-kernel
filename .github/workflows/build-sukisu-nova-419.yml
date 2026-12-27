@@ -369,7 +369,8 @@ jobs:
           $K --file "$OUT" -e RCU_EXPERT -e RCU_NOCB_CPU -e CMDLINE_EXTEND -d CMDLINE_FROM_BOOTLOADER \
              -e CLEANCACHE -e FRONTSWAP -e HYBRIDSWAP_ASYNC_COMPRESS \
              -e BLK_WBT -e BLK_WBT_MQ -e SCHED_AUTOGROUP \
-             -d HZ_300 -e HZ_1000 -e KSU_NOPRINTK -d CPU_FREQ_STAT -d FRAME_POINTER
+             -d HZ_300 -e HZ_1000 -e KSU_NOPRINTK -d CPU_FREQ_STAT -d FRAME_POINTER \
+             -d PM_AUTOSLEEP
           python3 - "$OUT" <<'PYEOF'
           import sys
           p = sys.argv[1]
@@ -385,7 +386,9 @@ jobs:
           PYEOF
           echo "DEFCONFIG_NAME=sukisu_nova_${DEF}" >> "$GITHUB_ENV"
           echo '--- KSU/SUSFS/优化 关键行 ---'
-          grep -nE 'CONFIG_KSU|SUSFS|CONFIG_KPM|CONFIG_HZ|TRANSPARENT|DEFAULT_BBR|DEFAULT_TCP_CONG|NET_SCH_DEFAULT|DEFAULT_FQ|CC_OPTIMIZE|KALLSYMS_ALL' "$OUT" | head -60
+          grep -nE 'CONFIG_KSU|SUSFS|CONFIG_KPM|CONFIG_HZ|TRANSPARENT|DEFAULT_BBR|DEFAULT_TCP_CONG|NET_SCH_DEFAULT|DEFAULT_FQ|CC_OPTIMIZE|KALLSYMS_ALL|PM_AUTOSLEEP' "$OUT" | head -60
+          # VINTF kernel FCM level 5/6 requires CONFIG_PM_AUTOSLEEP=n (otherwise systemReady popup)
+          grep -q '^# CONFIG_PM_AUTOSLEEP is not set' "$OUT" || { echo 'ERROR: CONFIG_PM_AUTOSLEEP must be disabled for VINTF'; exit 1; }
 
       - name: Build kernel
         env:
