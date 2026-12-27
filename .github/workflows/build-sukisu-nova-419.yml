@@ -344,6 +344,33 @@ jobs:
           PYEOF
           grep -n 'static char \*fw_name' "$F" | head -5
 
+      - name: Patch FPSGO xgf WARN spam (vendor fpsgo.ko vermagic mismatch)
+        run: |
+          set -euo pipefail
+          python3 - <<'PYEOF'
+          import sys
+          paths = [
+              'drivers/misc/mediatek/performance/fpsgo_v3_topology/fbt/src/xgf.c',
+              'drivers/misc/mediatek/performance/fpsgo_v3/fbt/src/xgf.c',
+          ]
+          old = 'WARN_ON(!xgf_est_runtime_fp);'
+          new = '/* vendor fpsgo.ko is built for 4.19.191 and cannot load on 4.19.325; degrade without WARN spam */'
+          for p in paths:
+              try:
+                  s = open(p, encoding='utf-8', errors='surrogateescape').read()
+              except FileNotFoundError:
+                  print('[skip missing]', p)
+                  continue
+              n = s.count(old)
+              if n == 0:
+                  print('[no-op]', p)
+                  continue
+              s = s.replace(old, new)
+              open(p, 'w', encoding='utf-8', errors='surrogateescape').write(s)
+              print('[ok]', p, 'replaced', n)
+          PYEOF
+          grep -rn 'xgf_est_runtime_fp' drivers/misc/mediatek/performance/fpsgo_v3_topology/fbt/src/xgf.c | head -10
+
       - name: Prepare defconfig (SukiSU-Nova + SUSFS inline hook + KPM + 优化)
         run: |
           set -euo pipefail
