@@ -322,6 +322,28 @@ jobs:
           grep -nE 'RELEASE_COMMITS|KSU_RELEASE_VER|git_branch' "$V" | head -20
           git -C KernelSU update-index --skip-worktree kernel/kbuild-config/version.mk 2>/dev/null || true
 
+      - name: Patch tfa98xx firmware path (no /mnt/odm_fw on this ROM)
+        run: |
+          set -euo pipefail
+          F=sound/soc/codecs/audio/tfa98xx/tfa98xx.c
+          python3 - "$F" <<'PYEOF'
+          import sys
+          p = sys.argv[1]
+          s = open(p, encoding='utf-8', errors='surrogateescape').read()
+          old = 'static char *fw_name = "../../mnt/odm_fw/firmware/tfa98xx.cnt";'
+          new = 'static char *fw_name = "../../odm/firmware/tfa98xx.cnt";'
+          if old in s:
+              s = s.replace(old, new, 1)
+              open(p, 'w', encoding='utf-8', errors='surrogateescape').write(s)
+              print('[ok] tfa98xx fw_name -> ../../odm/firmware/tfa98xx.cnt')
+          elif new in s:
+              print('[already] tfa98xx fw_name already patched')
+          else:
+              print('tfa98xx fw_name line not found, aborting')
+              sys.exit(1)
+          PYEOF
+          grep -n 'static char \*fw_name' "$F" | head -5
+
       - name: Prepare defconfig (SukiSU-Nova + SUSFS inline hook + KPM + 优化)
         run: |
           set -euo pipefail
