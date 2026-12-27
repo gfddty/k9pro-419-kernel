@@ -443,6 +443,9 @@ jobs:
           set -euo pipefail
           git clone --depth=1 -b cupida-denniz https://github.com/DivitMittal/AnyKernel3.git AnyKernel3
           cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/ 2>/dev/null || cp out/arch/arm64/boot/Image AnyKernel3/
+          # ColorOS 13 (ossi system) reports OP5245/PEYM00/ossi instead of cupida/denniz; add them or AnyKernel3 aborts "Unsupported device"
+          sed -i '/^device.name5=mt6893/a device.name6=OP5245\ndevice.name7=PEYM00\ndevice.name8=ossi' AnyKernel3/anykernel.sh
+          grep -n '^device.name' AnyKernel3/anykernel.sh
           cd AnyKernel3 && rm -rf .git
           ZIP="SukiSU_Nova_KPM_OP6893_K9Pro5G_$(date +%Y%m%d%H%M).zip"
           zip -r9 "$ZIP" . >/dev/null
