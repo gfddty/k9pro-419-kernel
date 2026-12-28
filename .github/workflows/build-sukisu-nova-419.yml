@@ -528,6 +528,17 @@ jobs:
           path: build.log
           if-no-files-found: warn
 
+      - name: Upload module debug symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k9pro-module-debug-symbols
+          path: |
+            out/kernel/module.o
+            out/System.map
+            out/include/generated/autoconf.h
+          if-no-files-found: warn
+
       - name: Publish failure summary (failure only)
         if: failure()
         env:
