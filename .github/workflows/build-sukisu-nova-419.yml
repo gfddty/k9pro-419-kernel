@@ -493,7 +493,26 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth=1 -b cupida-denniz https://github.com/DivitMittal/AnyKernel3.git AnyKernel3
-          cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/ 2>/dev/null || cp out/arch/arm64/boot/Image AnyKernel3/
+          # SukiSU Nova manager's KPM patch mode runs kptools directly on every '*Image*' file in the zip.
+          # kptools only accepts an uncompressed ARM64 Image (with appended DTBs), not Image.gz-dtb.
+          # Keep the raw Image-dtb in the package so the manager can apply the kpimg patch.
+          python3 - <<'PYEOF'
+          import pathlib, zlib
+          src = pathlib.Path('out/arch/arm64/boot/Image.gz-dtb')
+          if src.exists():
+              data = src.read_bytes()
+              d = zlib.decompressobj(16 + zlib.MAX_WBITS)
+              raw = d.decompress(data) + d.flush()
+              tail = d.unused_data
+              out = raw + tail
+              pathlib.Path('AnyKernel3/Image-dtb').write_bytes(out)
+              print('packaged raw Image-dtb: kernel=%d dtb_tail=%d total=%d' % (len(raw), len(tail), len(out)))
+          else:
+              raw = pathlib.Path('out/arch/arm64/boot/Image').read_bytes()
+              pathlib.Path('AnyKernel3/Image-dtb').write_bytes(raw)
+              print('packaged raw Image (no separate dtb tail): kernel=%d' % len(raw))
+          PYEOF
+          ls -l AnyKernel3/Image-dtb
           # ColorOS 13 (ossi system) reports OP5245/PEYM00/ossi instead of cupida/denniz; add them or AnyKernel3 aborts "Unsupported device"
           sed -i '/^device.name5=mt6893/a device.name6=OP5245\ndevice.name7=PEYM00\ndevice.name8=ossi' AnyKernel3/anykernel.sh
           grep -n '^device.name' AnyKernel3/anykernel.sh
