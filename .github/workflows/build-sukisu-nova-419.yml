@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: gfddty/android_kernel_oplus_mt6893
-          ref: perf-mglru-exp
+          ref: perf-p3-exp
           submodules: recursive
           fetch-depth: 1
 
@@ -191,6 +191,20 @@ jobs:
               s, n = re.subn(pat, r'\1SCHED_FG_BOOST', s, count=1)
               wr(p, s)
               print('[ok] tuning.c default sched_boost_type = SCHED_FG_BOOST')
+          # 3e. Priority-3: enable OPLUS SCHED_ASSIST/SPREAD Kconfig and default
+          #     runtime assist level to 2 so spread/load-balance hooks are active.
+          #     Runtime rollback: echo 1 > /proc/sys/kernel/sched_assist_enabled
+          p = 'kernel/sysctl.c'
+          s = rd(p)
+          if 'int sysctl_sched_assist_enabled = 1;' in s:
+              s = s.replace('int sysctl_sched_assist_enabled = 1;',
+                            'int sysctl_sched_assist_enabled = 2;', 1)
+              wr(p, s)
+              print('[ok] sysctl.c default sched_assist_enabled = 2')
+          elif 'int sysctl_sched_assist_enabled = 2;' in s:
+              print('[ok] sysctl.c sched_assist_enabled already 2')
+          else:
+              sys.exit('PATCH MISS: sysctl.c sched_assist_enabled default')
 
           # 4. 4.19 uses the legacy `const char __user *` filename ABI in these two hooks
           s = rd('fs/open.c')
@@ -478,6 +492,7 @@ jobs:
           $K --file "$OUT" -e RCU_EXPERT -e RCU_NOCB_CPU -e CMDLINE_EXTEND -d CMDLINE_FROM_BOOTLOADER \
              -e CLEANCACHE -e FRONTSWAP -e HYBRIDSWAP_ASYNC_COMPRESS \
              -e BLK_WBT -e BLK_WBT_MQ -e SCHED_AUTOGROUP \
+             -e OPLUS_FEATURE_SCHED_ASSIST -e OPLUS_FEATURE_SCHED_SPREAD \
              -e MODULE_FORCE_LOAD -e MODULE_UNLOAD \
              -e LRU_GEN -e LRU_GEN_ENABLED -e LRU_GEN_STATS \
              -d HZ_300 -e HZ_1000 -e SCHED_BORE -e KSU_NOPRINTK -d CPU_FREQ_STAT -d FRAME_POINTER \
