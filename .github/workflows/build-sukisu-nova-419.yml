@@ -132,6 +132,15 @@ jobs:
               wr(p, s)
               print('[ok] fs/susfs.c stubs')
 
+          # 3b. SUSFS v2.4 ships the susfs_add_sus_type helpers but not this builtin devpts hook
+          if 'ksu_handle_devpts' not in s:
+              s += '''
+          /* SukiSU-Nova builtin devpts compat stub (not part of SUSFS v2.4) */
+          int ksu_handle_devpts(struct inode *inode) { (void)inode; return 0; }
+          '''
+              wr(p, s)
+              print('[ok] fs/susfs.c ksu_handle_devpts stub')
+
           # 4. 4.19 uses the legacy `const char __user *` filename ABI in these two hooks
           s = rd('fs/open.c')
           s = must_sub(s, r'\bksu_handle_faccessat\b', 'ksu_handle_faccessat_legacy', 'open.c faccessat')
