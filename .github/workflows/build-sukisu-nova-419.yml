@@ -174,6 +174,24 @@ jobs:
               wr(p, s)
               print('[ok] ksud_integration.c safe mode: gate disarmed hook + ignore autorepeat')
 
+          # 3d. Priority-1 game/UI boost: OPLUS_FG_BOOST is already compiled in, but its
+          #     runtime type defaults to NO_BOOST and stock Orms normally enables it later.
+          #     Default to FG_BOOST at boot: foreground/top heavy tasks may prefer performance
+          #     cores; background tasks prefer little cores. Runtime /proc eas_ctrl sched_boost
+          #     can still override it to 0 if needed for thermal/battery rollback.
+          p = 'kernel/sched/extension/tuning.c'
+          s = rd(p)
+          pat = r'(/\*static\*/\s+int\s+sched_boost_type\s*=\s*)SCHED_NO_BOOST'
+          if not re.search(pat, s):
+              if re.search(r'/\*static\*/\s+int\s+sched_boost_type\s*=\s*SCHED_FG_BOOST', s):
+                  print('[ok] tuning.c FG_BOOST default already present')
+              else:
+                  sys.exit('PATCH MISS: tuning.c sched_boost_type default')
+          else:
+              s, n = re.subn(pat, r'\1SCHED_FG_BOOST', s, count=1)
+              wr(p, s)
+              print('[ok] tuning.c default sched_boost_type = SCHED_FG_BOOST')
+
           # 4. 4.19 uses the legacy `const char __user *` filename ABI in these two hooks
           s = rd('fs/open.c')
           s = must_sub(s, r'\bksu_handle_faccessat\b', 'ksu_handle_faccessat_legacy', 'open.c faccessat')
