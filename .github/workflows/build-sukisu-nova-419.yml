@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: gfddty/android_kernel_oplus_mt6893
-          ref: perf-bore-exp
+        ref: perf-mglru-exp
           submodules: recursive
           fetch-depth: 1
 
@@ -479,6 +479,7 @@ jobs:
              -e CLEANCACHE -e FRONTSWAP -e HYBRIDSWAP_ASYNC_COMPRESS \
              -e BLK_WBT -e BLK_WBT_MQ -e SCHED_AUTOGROUP \
              -e MODULE_FORCE_LOAD -e MODULE_UNLOAD \
+             -e LRU_GEN -e LRU_GEN_ENABLED -e LRU_GEN_STATS \
              -d HZ_300 -e HZ_1000 -e SCHED_BORE -e KSU_NOPRINTK -d CPU_FREQ_STAT -d FRAME_POINTER \
              -d PM_AUTOSLEEP
           python3 - "$OUT" <<'PYEOF'
