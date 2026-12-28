@@ -1,0 +1,101 @@
+run 52223364281
+=== patch.log ===
+[ok] open.c / stat.c legacy ABI renames
+[ok] read_write.c ksu_handle_sys_read(fd)
+[ok] sucompat.c 4.19 ABI
+[ok] kernel_compat.h current_user_stack_pointer
+[ok] apusys_dbg.h struct device
+[ok] kconfig.h struct device
+[ok] mmu_gather tlb_remove_table_sync_one
+[ok] zram_drv current_is_swapd()
+[ok] zram_drv include swap.h
+[ok] hybridswap_akcompress genhd include
+[ok] hybridswap_akcompress lru_to_page macro
+[ok] fs/exec.c post-exec sucompat
+ALL 4.19 SUKISU-NOVA PATCHES OK
+1084:../fs/proc/fd.c:105:2: error: #endif without #if
+1088:make[3]: *** [../scripts/Makefile.build:333: fs/proc/fd.o] Error 1
+1089:make[2]: *** [../scripts/Makefile.build:637: fs/proc] Error 2
+1090:make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:1292: fs] Error 2
+4268:make: *** [Makefile:153: sub-make] Error 2
+---
+  CC      drivers/misc/mediatek/usb_boost/v1/usb_boost_plat.o
+  AR      drivers/misc/mediatek/typec/switch/built-in.a
+  CC      drivers/misc/mediatek/typec/tcpc/tcpc_mt6360.o
+  CC      drivers/misc/mediatek/trusted_mem/tee_devices.o
+  CC      drivers/misc/mediatek/thermal/common/thermal_zones/mtk_ts_pa_thput.o
+  AR      drivers/misc/mediatek/usb_boost/v1/built-in.a
+  CC      drivers/misc/mediatek/usb_boost/usb_boost.o
+  CC      drivers/misc/mediatek/trusted_mem/tee_impl/tee_invoke.o
+  AR      drivers/misc/mediatek/usb_boost/built-in.a
+  CC      drivers/misc/mediatek/vow/ver02/vow.o
+  CC      drivers/misc/mediatek/trusted_mem/tee_impl/tee_ops.o
+  CC      drivers/misc/mediatek/thermal/common/thermal_zones/mtk_ts_pmic.o
+  CC      drivers/misc/mediatek/typec/tcpc/tcpci_core.o
+  CC      drivers/misc/mediatek/trusted_mem/mtee_devices.o
+  CC      drivers/misc/mediatek/trusted_mem/mtee_impl/mtee_ops.o
+  CC      drivers/misc/mediatek/vow/ver02/vow_scp.o
+  CC      drivers/misc/mediatek/thermal/common/thermal_zones/mtk_ts_charger_v1.o
+  AR      drivers/misc/mediatek/vow/ver02/built-in.a
+  AR      drivers/misc/mediatek/vow/built-in.a
+  CC      drivers/misc/mediatek/typec/tcpc/tcpci_typec.o
+  AR      drivers/misc/mediatek/vpu/built-in.a
+  CC      drivers/misc/mediatek/thermal/common/mtk_thermal_platform.o
+  CC      drivers/misc/mediatek/trusted_mem/mtee_impl/mtee_invoke.o
+  CC      drivers/misc/mediatek/thermal/common/thermal_zones/mtk_ts_flashlight.o
+  AR      drivers/misc/mediatek/trusted_mem/built-in.a
+  CC      drivers/misc/mediatek/thermal/mtk_thermal_monitor.o
+  CC      drivers/misc/mediatek/typec/tcpc/tcpci_timer.o
+  CC      drivers/misc/mediatek/thermal/common/thermal_zones/mtk_ts_wmt.o
+  CC      drivers/misc/mediatek/thermal/common/thermal_zones/mtk_tsAll.o
+  CC      drivers/misc/mediatek/typec/tcpc/tcpm.o
+  CC      drivers/misc/mediatek/thermal/mtk_cooler_shutdown.o
+  CC      drivers/misc/mediatek/thermal/common/thermal_zones/mtk_ts_imgsensor.o
+  CC      drivers/misc/mediatek/typec/tcpc/tcpci.o
+  CC      drivers/misc/mediatek/thermal/common/ap_thermal_limit.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dbg_info.o
+  CC      drivers/misc/mediatek/thermal/mtk_cooler_backlight.o
+  CC      drivers/misc/mediatek/typec/tcpc/tcpci_alert.o
+  CC      drivers/misc/mediatek/thermal/mtk_cooler_kshutdown.o
+  CC      drivers/misc/mediatek/thermal/common/mtk_thermal_timer.o
+  CC      drivers/misc/mediatek/typec/tcpc/rt_pd_manager.o
+  CC      drivers/misc/mediatek/thermal/mtk_cooler_cam.o
+  CC      drivers/misc/mediatek/typec/tcpc/tcpci_event.o
+  AR      drivers/misc/mediatek/thermal/common/thermal_zones/built-in.a
+  AR      drivers/misc/mediatek/thermal/common/built-in.a
+  CC      drivers/misc/mediatek/typec/tcpc/pd_core.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt.o
+  AR      drivers/misc/mediatek/thermal/built-in.a
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dpm_core.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dpm_uvdm.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dpm_alt_mode_dp.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dpm_pdo_select.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dpm_reaction.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_snk.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_src.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_vdm.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_drs.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_prs.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_vcs.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_dbg.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_tcp.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_com.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_src.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_snk.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_ufp.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_vcs.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_dfp.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_dr.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_drs.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_prs.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_dbg.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_com.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dpm_alt_mode_dc.o
+  AR      drivers/misc/mediatek/typec/tcpc/built-in.a
+  AR      drivers/misc/mediatek/typec/built-in.a
+  AR      drivers/misc/mediatek/built-in.a
+  AR      drivers/misc/built-in.a
+  AR      drivers/built-in.a
+make[1]: Leaving directory '/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/out'
+make: *** [Makefile:153: sub-make] Error 2
