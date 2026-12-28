@@ -141,6 +141,39 @@ jobs:
               wr(p, s)
               print('[ok] fs/susfs.c ksu_handle_devpts stub')
 
+          # 3c. SukiSU-Nova builtin v3.0.1: SUSFS inline input hook counts volume-key autorepeat
+          #     (EV_KEY value=2) and keeps counting after ksu_stop_input_hook_runtime() set
+          #     ksu_input_hook=false. Three volume events after boot falsely latch safe mode.
+          p = 'KernelSU/kernel/runtime/ksud_integration.c'
+          s = rd(p)
+          old = '''int ksu_handle_input_handle_event(unsigned int *type, unsigned int *code, int *value)
+          {
+          	static int vol_up_cnt = 0;
+          	static int vol_down_cnt = 0;
+
+          	if (!type || !code || !value || !*value)
+          		return 0;
+          '''
+          new = '''int ksu_handle_input_handle_event(unsigned int *type, unsigned int *code, int *value)
+          {
+          	static int vol_up_cnt = 0;
+          	static int vol_down_cnt = 0;
+
+          	/* Only sample early boot while the hook is armed; post_fs_data/watchdog disarms it. */
+          	if (!READ_ONCE(ksu_input_hook))
+          		return 0;
+
+          	/* Count a physical press once (value=1); ignore release (0) and autorepeat (2). */
+          	if (!type || !code || !value || *value != 1)
+          		return 0;
+          '''
+          if new not in s:
+              if old not in s:
+                  sys.exit('PATCH MISS: ksud safe mode input hook')
+              s = s.replace(old, new, 1)
+              wr(p, s)
+              print('[ok] ksud_integration.c safe mode: gate disarmed hook + ignore autorepeat')
+
           # 4. 4.19 uses the legacy `const char __user *` filename ABI in these two hooks
           s = rd('fs/open.c')
           s = must_sub(s, r'\bksu_handle_faccessat\b', 'ksu_handle_faccessat_legacy', 'open.c faccessat')
