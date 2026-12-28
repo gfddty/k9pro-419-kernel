@@ -478,7 +478,7 @@ jobs:
           $K --file "$OUT" -e RCU_EXPERT -e RCU_NOCB_CPU -e CMDLINE_EXTEND -d CMDLINE_FROM_BOOTLOADER \
              -e CLEANCACHE -e FRONTSWAP -e HYBRIDSWAP_ASYNC_COMPRESS \
              -e BLK_WBT -e BLK_WBT_MQ -e SCHED_AUTOGROUP \
-             -e MODULE_FORCE_LOAD -e MODULE_UNLOAD -e UNUSED_SYMBOLS \
+             -e MODULE_FORCE_LOAD -e MODULE_UNLOAD \
              -d HZ_300 -e HZ_1000 -e SCHED_BORE -e KSU_NOPRINTK -d CPU_FREQ_STAT -d FRAME_POINTER \
              -d PM_AUTOSLEEP
           python3 - "$OUT" <<'PYEOF'
