@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: gfddty/android_kernel_oplus_mt6893
-        ref: perf-mglru-exp
+          ref: perf-mglru-exp
           submodules: recursive
           fetch-depth: 1
 
