@@ -1,0 +1,105 @@
+run 52477306684
+=== patch.log ===
+[ok] fs/susfs.c ksu_handle_devpts stub
+[ok] ksud_integration.c safe mode: gate disarmed hook + ignore autorepeat
+[ok] tuning.c default sched_boost_type = SCHED_FG_BOOST
+[ok] sysctl.c default sched_assist_enabled = 2
+[ok] open.c / stat.c legacy ABI renames
+[ok] read_write.c ksu_handle_sys_read(fd)
+[ok] sucompat.c 4.19 ABI
+[ok] kernel_compat.h current_user_stack_pointer
+[ok] apusys_dbg.h struct device
+[ok] kconfig.h struct device
+[ok] mmu_gather tlb_remove_table_sync_one
+[ok] zram_drv current_is_swapd()
+[ok] zram_drv include swap.h
+[ok] hybridswap_akcompress genhd include
+[ok] hybridswap_akcompress lru_to_page macro
+[ok] fs/exec.c post-exec sucompat
+ALL 4.19 SUKISU-NOVA PATCHES OK
+625:../include/trace/trace_events.h:35:1: error: redefinition of 'str__sched__trace_system_name'
+664:make[3]: *** [../scripts/Makefile.build:333: kernel/sched/core.o] Error 1
+665:make[2]: *** [../scripts/Makefile.build:637: kernel/sched] Error 2
+666:make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:1292: kernel] Error 2
+1070:make: *** [Makefile:153: sub-make] Error 2
+---
+  CC      fs/read_write.o
+  CC      fs/proc/interrupts.o
+  CC      fs/file_table.o
+  AR      fs/verity/built-in.a
+  CC      fs/proc/loadavg.o
+  CC      fs/proc/meminfo.o
+  CC      fs/super.o
+  CC      fs/proc/stat.o
+  CC      fs/char_dev.o
+  CC      fs/proc/uptime.o
+  CC      fs/stat.o
+  CC      fs/proc/util.o
+  CC      fs/proc/version.o
+  CC      fs/exec.o
+  CC      fs/proc/softirqs.o
+  CC      fs/pipe.o
+  CC      fs/proc/namespaces.o
+  CC      fs/proc/self.o
+  CC      fs/namei.o
+  CC      fs/proc/thread_self.o
+  CC      fs/fcntl.o
+  CC      fs/proc/proc_sysctl.o
+  CC      fs/proc/proc_net.o
+  CC      fs/ioctl.o
+  CC      fs/proc/kmsg.o
+  CC      fs/proc/page.o
+  CC      fs/readdir.o
+  AR      fs/proc/built-in.a
+  CC      fs/select.o
+  CC      fs/dcache.o
+  CC      fs/inode.o
+  CC      fs/attr.o
+  CC      fs/bad_inode.o
+  CC      fs/file.o
+  CC      fs/filesystems.o
+  CC      fs/namespace.o
+  CC      fs/seq_file.o
+  CC      fs/xattr.o
+  CC      fs/libfs.o
+  CC      fs/fs-writeback.o
+  CC      fs/pnode.o
+  CC      fs/splice.o
+  CC      fs/sync.o
+  CC      fs/utimes.o
+  CC      fs/d_path.o
+  CC      fs/stack.o
+  CC      fs/fs_struct.o
+  CC      fs/statfs.o
+  CC      fs/fs_pin.o
+  CC      fs/nsfs.o
+  CC      fs/fs_context.o
+  CC      fs/fs_parser.o
+  CC      fs/susfs.o
+  CC      fs/buffer.o
+  CC      fs/block_dev.o
+  CC      fs/direct-io.o
+  CC      fs/mpage.o
+  CC      fs/proc_namespace.o
+  CC      fs/eventpoll.o
+  CC      fs/anon_inodes.o
+  CC      fs/signalfd.o
+  CC      fs/timerfd.o
+  CC      fs/eventfd.o
+  CC      fs/userfaultfd.o
+  CC      fs/aio.o
+  CC      fs/locks.o
+  CC      fs/compat.o
+  CC      fs/compat_ioctl.o
+  CC      fs/binfmt_script.o
+  CC      fs/binfmt_elf.o
+  CC      fs/compat_binfmt_elf.o
+  CC      fs/mbcache.o
+  CC      fs/posix_acl.o
+  CC      fs/coredump.o
+  CC      fs/drop_caches.o
+  CC      fs/iomap.o
+  CC      fs/dcookies.o
+  AR      fs/built-in.a
+make[1]: Leaving directory '/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/out'
+make: *** [Makefile:153: sub-make] Error 2
