@@ -1,0 +1,107 @@
+run 52483725082
+=== patch.log ===
+[ok] fs/susfs.c ksu_handle_devpts stub
+[ok] ksud_integration.c safe mode: gate disarmed hook + ignore autorepeat
+[ok] tuning.c default sched_boost_type = SCHED_FG_BOOST
+[ok] sysctl.c default sched_assist_enabled = 2
+[ok] open.c / stat.c legacy ABI renames
+[ok] read_write.c ksu_handle_sys_read(fd)
+[ok] sucompat.c 4.19 ABI
+[ok] kernel_compat.h current_user_stack_pointer
+[ok] apusys_dbg.h struct device
+[ok] kconfig.h struct device
+[ok] mmu_gather tlb_remove_table_sync_one
+[ok] zram_drv current_is_swapd()
+[ok] zram_drv include swap.h
+[ok] hybridswap_akcompress genhd include
+[ok] hybridswap_akcompress lru_to_page macro
+[ok] fs/exec.c post-exec sucompat
+ALL 4.19 SUKISU-NOVA PATCHES OK
+5228:../drivers/soc/oplus/system/oplus/kernel/cpu/sched/frame_boost/cluster_boost.c:81:32: error: no member named 'cpus_mask' in 'struct task_struct'
+5232:make[5]: *** [../scripts/Makefile.build:333: drivers/soc/oplus/system/oplus/kernel/cpu/sched/frame_boost/cluster_boost.o] Error 1
+5233:make[4]: *** [../scripts/Makefile.build:637: drivers/soc/oplus/system/oplus/kernel/cpu/sched/frame_boost] Error 2
+5234:make[3]: *** [../scripts/Makefile.build:637: drivers/soc/oplus/system] Error 2
+5235:make[2]: *** [../scripts/Makefile.build:637: drivers/soc] Error 2
+5950:make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:1292: drivers] Error 2
+5952:make: *** [Makefile:153: sub-make] Error 2
+---
+  CC      drivers/misc/mediatek/connectivity/wlan/core/gen4m/chips/common/dbg_connac2x.o
+  CC      drivers/misc/mediatek/thermal/mtk_cooler_backlight.o
+  CC      drivers/misc/mediatek/trusted_mem/mtee_devices.o
+  CC      drivers/misc/mediatek/typec/tcpc/tcpci_timer.o
+  CC      drivers/misc/mediatek/thermal/mtk_cooler_kshutdown.o
+  CC      drivers/misc/mediatek/trusted_mem/mtee_impl/mtee_ops.o
+  CC      drivers/misc/mediatek/thermal/mtk_cooler_cam.o
+  CC      drivers/misc/mediatek/typec/tcpc/tcpm.o
+  CC      drivers/misc/mediatek/trusted_mem/mtee_impl/mtee_invoke.o
+  AR      drivers/misc/mediatek/trusted_mem/built-in.a
+  CC      drivers/misc/mediatek/usb_boost/v1/usb_boost_plat.o
+  AR      drivers/misc/mediatek/thermal/built-in.a
+  CC      drivers/misc/mediatek/connectivity/wlan/core/gen4m/chips/common/cmm_asic_connac2x.o
+  CC      drivers/misc/mediatek/typec/tcpc/tcpci.o
+  AR      drivers/misc/mediatek/usb_boost/v1/built-in.a
+  CC      drivers/misc/mediatek/usb_boost/usb_boost.o
+  CC      drivers/misc/mediatek/connectivity/wlan/core/gen4m/chips/common/pre_cal.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dbg_info.o
+  AR      drivers/misc/mediatek/usb_boost/built-in.a
+  CC      drivers/misc/mediatek/vow/ver02/vow.o
+  CC      drivers/misc/mediatek/typec/tcpc/tcpci_alert.o
+  CC      drivers/misc/mediatek/vow/ver02/vow_scp.o
+  CC      drivers/misc/mediatek/typec/tcpc/rt_pd_manager.o
+  CC      drivers/misc/mediatek/connectivity/wlan/core/gen4m/chips/common/fw_dl.o
+  CC      drivers/misc/mediatek/typec/tcpc/tcpci_event.o
+  AR      drivers/misc/mediatek/vpu/built-in.a
+  CC      drivers/misc/mediatek/connectivity/wlan/core/gen4m/chips/soc3_0/soc3_0.o
+  AR      drivers/misc/mediatek/vow/ver02/built-in.a
+  AR      drivers/misc/mediatek/vow/built-in.a
+  CC      drivers/misc/mediatek/typec/tcpc/pd_core.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine.o
+../drivers/misc/mediatek/connectivity/wlan/core/gen4m/chips/common/fw_dl.c:2425:9: warning: ROM code supports no SEM-CTRL for ROM patch download [-W#pragma-messages]
+#pragma message("ROM code supports no SEM-CTRL for ROM patch download")
+        ^
+  CC      drivers/misc/mediatek/connectivity/wlan/core/gen4m/chips/soc3_0/dbg_soc3_0.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt.o
+../drivers/misc/mediatek/connectivity/wlan/core/gen4m/chips/soc3_0/soc3_0.c:2735:9: warning: SOC3_0::CFG_POWER_ON_DOWNLOAD_EMI_ROM_PATCH == 1 [-W#pragma-messages]
+#pragma message("SOC3_0::CFG_POWER_ON_DOWNLOAD_EMI_ROM_PATCH == 1")
+        ^
+../drivers/misc/mediatek/connectivity/wlan/core/gen4m/chips/soc3_0/soc3_0.c:3210:9: warning: ROM code supports no SEM-CTRL for ROM patch download [-W#pragma-messages]
+#pragma message("ROM code supports no SEM-CTRL for ROM patch download")
+        ^
+1 warning generated.
+  CC      drivers/misc/mediatek/connectivity/wlan/core/gen4m/chips/soc3_0/hal_dmashdl_soc3_0.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dpm_core.o
+2 warnings generated.
+  CC      drivers/misc/mediatek/connectivity/wlan/core/gen4m/oplus_wfd/wlan_oplus_wfd.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dpm_uvdm.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dpm_alt_mode_dp.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dpm_pdo_select.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dpm_reaction.o
+  AR      drivers/misc/mediatek/connectivity/wlan/core/gen4m/built-in.a
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_snk.o
+  AR      drivers/misc/mediatek/connectivity/built-in.a
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_src.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_vdm.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_drs.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_prs.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_vcs.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_dbg.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_tcp.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_process_evt_com.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_src.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_snk.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_ufp.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_vcs.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_dfp.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_dr.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_drs.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_prs.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_dbg.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_policy_engine_com.o
+  CC      drivers/misc/mediatek/typec/tcpc/pd_dpm_alt_mode_dc.o
+  AR      drivers/misc/mediatek/typec/tcpc/built-in.a
+  AR      drivers/misc/mediatek/typec/built-in.a
+  AR      drivers/misc/mediatek/built-in.a
+  AR      drivers/misc/built-in.a
+make[1]: *** [/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/Makefile:1292: drivers] Error 2
+make[1]: Leaving directory '/home/runner/work/k9pro-419-kernel/k9pro-419-kernel/out'
+make: *** [Makefile:153: sub-make] Error 2
